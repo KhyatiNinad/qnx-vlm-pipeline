@@ -1,0 +1,97 @@
+# qnx-vlm-pipeline
+
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Target: QNX 8.0](https://img.shields.io/badge/Target-QNX%20Neutrino%208.0-green.svg)](#prerequisites)
+
+**Bounded, fail-closed multimodal vision-language pipeline (`FrameQueue` + `VlmPipeline` + `vlm_server`) integrating with the official QNX 8.0 `llama.cpp` APK (`llama-server --mmproj`).**
+
+> **Trademark Notice:** `"QNX"` is a descriptive term only. This project is not affiliated with, sponsored by, or endorsed by BlackBerry Limited or QNX Software Systems.  
+> **Timing Caveat:** All timing figures are QEMU/software-emulation results only. No hardware benchmarks are claimed. Results on real QNX hardware will differ.
+
+---
+
+## Overview & Design
+
+Rather than compiling `llama.cpp` from source or mixing incompatible C++ ABIs, `qnx-vlm-pipeline` runs vision-language inference out-of-process against QNX 8.0's official `llama-server` package over HTTP:
+
+- **`FrameQueue` (`vlm_server/frame_queue.{h,cpp}`):** Fixed-capacity mutex/condition-variable ring buffer with **drop-oldest** eviction under frame overload (`pushed`, `dropped`, `close()` wakeup).
+- **`VlmPipeline` (`vlm_server/vlm_pipeline.{h,cpp}`):** Validates frame bounds, encodes raw RGB/RGBA pixels as 24-bit BMP `image_url` payloads (`data:image/bmp;base64,...`), enforces CRLF injection rejection, supports HTTP/1.1 keep-alive + IPv6 + chunked replies, and **fails closed** (`VLM_SERVER_ERROR:*`) unless `--allow-stub` is explicitly enabled for offline tests.
+- **`vlm_server` Daemon (`vlm_server/main.cpp`):** Exposes QNX `name_attach` / `MsgReceive` IPC service loop (`__QNXNTO__`), `SCHED_FIFO` priority (`--prio`), `ThreadCtl(_NTO_TCTL_RUNMASK)` CPU pinning (`--pin-cpu`), and `mlockall`.
+
+```mermaid
+flowchart LR
+  CAM["Camera / QNX IPC Client"] -->|"push(Frame)"| FQ["FrameQueue (Drop-Oldest Bounded Ring)"]
+  FQ -->|"pop(Frame)"| PIP["VlmPipeline (Validate -> BMP + Base64 -> JSON)"]
+  PIP -->|"HTTP POST /v1/chat/completions"| LS["llama-server (QNX apk 0.0.9006-r1, --mmproj, :8080)"]
+  LS -->|"JSON / Chunked Reply"| PIP
+  PIP -->|"Error?"| FC["Fail Closed (ok=false, VLM_SERVER_ERROR)"]
+```
+
+---
+
+## Prerequisites & Model Setup
+
+Do **not** compile `llama.cpp` from source. Install the official APK package on QNX 8.0:
+
+```sh
+# On QNX 8.0 target
+apk update && apk add llama.cpp
+```
+
+Download GGUF weights (Apache 2.0, never committed to git) onto your QNX target (`/data/models/`):
+- `Qwen3.5-2B-UD-Q4_K_XL.gguf` (~1.35 GB) from `unsloth/Qwen3.5-2B-GGUF`
+- `mmproj-F16.gguf` (~667 MB) from `unsloth/Qwen3.5-2B-GGUF`
+
+Start `llama-server`:
+
+```sh
+llama-server \
+  -m /data/models/Qwen3.5-2B-UD-Q4_K_XL.gguf \
+  --mmproj /data/models/mmproj-F16.gguf \
+  --jinja -c 8192 -t 4 -np 1 --image-max-tokens 256 \
+  --host 127.0.0.1 --port 8080
+```
+
+---
+
+## Build & Test
+
+### Host Build & Unit Tests (`g++`)
+
+```bash
+cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
+cmake --build build-host -j
+ctest --test-dir build-host --output-on-failure
+```
+
+### QNX 8.0 Cross-Compile (`x86_64` & `aarch64le`)
+
+On QNX 8.0, `vlm_server` links `-lsocket` automatically via `vlm_server/CMakeLists.txt`:
+
+```bash
+source ~/qnx800/qnxsdp-env.sh
+
+cmake -S . -B build-qnx \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/qnx-toolchain.cmake \
+  -DQNX_ARCH=x86_64 \
+  -DCMAKE_BUILD_TYPE=Release
+cmake --build build-qnx -j
+```
+
+*(Pass `-DQNX_ARCH=aarch64le` for ARM64 targets.)*
+
+---
+
+## CLI Reference
+
+- `vlm_server [--demo] [--allow-stub] [--server <host:port>] [--channel <name>] [--prio <1..255>] [--pin-cpu <mask>] [--max-dim <px>]`
+- `bench_vlm --server <host:port> [--frames N] [--prompt <text>]`
+- `scripts/run_llama_vlm.sh <model.gguf> <mmproj-F16.gguf> [port]`
+
+See [docs/multimodal-on-qnx.md](docs/multimodal-on-qnx.md) for architecture details.
+
+---
+
+## Licence & Notice
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

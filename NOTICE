@@ -1,0 +1,28 @@
+QNX VLM Pipeline
+Copyright 2026 QNX Harness Adapter Contributors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+see LICENSE for the full license text.
+
+---
+
+Third-party components:
+
+1. llama.cpp
+   Source:  https://github.com/ggml-org/llama.cpp
+   Licence: MIT License
+   Used by: llama-server (consumed as QNX APK llama.cpp 0.0.9006-r1).
+   This repository does not include llama.cpp source or binaries.
+
+2. Qwen3.5-2B (GGUF)
+   Source:  https://huggingface.co/unsloth/Qwen3.5-2B-GGUF
+   Weights: Qwen3.5-2B-UD-Q4_K_XL.gguf, mmproj-F16.gguf
+   Licence: Apache License 2.0
+   Used by: llama-server for LLM + multimodal VLM inference.
+   Weights not included in this repository; downloaded at runtime.
+
+QNX is a descriptive term only. Not affiliated with or endorsed by
+BlackBerry Limited or QNX Software Systems.
+
+TIMING NOTE: All benchmark figures were obtained on QEMU x86_64 emulation.
+They are relative measurements only — not hardware-grade timing claims.
