@@ -108,6 +108,23 @@ static bool test_vlm_pipeline_fail_closed_and_explicit_stub() {
     vlm::Frame large_frame{10, 128, 64, 3, 100, std::vector<std::uint8_t>(128 * 64 * 3, 90)};
     auto r_scaled = scaled_pipe.process_frame(large_frame, "inspect");
     CHECK(!r_scaled.ok);
+
+    // Typed ADAS decision_endpoint: unreachable server fails closed (pedestrian_hazard=true, lane_action=EMERGENCY_STOP)
+    vlm::VlmPipeline adas_pipe;
+    vlm::VlmConfig adas_cfg;
+    adas_cfg.allow_offline_stub = true;
+    adas_cfg.decision_endpoint = "http://127.0.0.1:1/v1/systemone";
+    CHECK(adas_pipe.init(adas_cfg));
+    auto r_adas = adas_pipe.process_frame(valid, "hazard_check");
+    CHECK(r_adas.ok); // VLM caption stub succeeded
+    CHECK(r_adas.has_adas_triage && !r_adas.adas_triage_ok);
+    CHECK(r_adas.pedestrian_hazard && r_adas.lane_action == "EMERGENCY_STOP");
+
+    // Invalid HTTPS decision_endpoint must fail init closed
+    vlm::VlmConfig bad_adas;
+    bad_adas.allow_offline_stub = true;
+    bad_adas.decision_endpoint = "https://127.0.0.1:8081/v1/systemone";
+    CHECK(!vlm::VlmPipeline().init(bad_adas));
     return true;
 }
 

@@ -75,19 +75,23 @@ vlm::Frame make_synthetic_frame(std::uint64_t id, std::uint32_t w, std::uint32_t
 
 void print_usage(const char* prog) {
     std::cerr << "Usage: " << prog
-              << " [--demo] [--server <host:port>] [--allow-stub] [--channel <name>] [--prio <1..255>] [--pin-cpu <mask>] [--max-dim <px>]\n";
+              << " [--demo] [--server <host:port>] [--decision-endpoint <url>] [--allow-stub] [--channel <name>] [--prio <1..255>] [--pin-cpu <mask>] [--max-dim <px>]\n";
 }
 
-int run_demo(const std::string& server_endpoint, bool allow_stub) {
+int run_demo(const std::string& server_endpoint, const std::string& decision_endpoint, bool allow_stub) {
     std::cout << "[vlm_server] Running --demo: processing 3 frames\n";
     if (!server_endpoint.empty()) {
         std::cout << "[vlm_server] llama-server endpoint: " << server_endpoint << "\n";
+    }
+    if (!decision_endpoint.empty()) {
+        std::cout << "[vlm_server] ADAS decision endpoint: " << decision_endpoint << "\n";
     }
 
     vlm::FrameQueue queue(4);
     vlm::VlmPipeline pipeline;
     vlm::VlmConfig cfg;
     cfg.server_endpoint = server_endpoint;
+    cfg.decision_endpoint = decision_endpoint;
     cfg.allow_offline_stub = allow_stub || server_endpoint.empty();
     if (!pipeline.init(cfg)) {
         std::cerr << "[vlm_server] Failed to initialize VlmPipeline\n";
@@ -112,7 +116,14 @@ int run_demo(const std::string& server_endpoint, bool allow_stub) {
                   << " ok=" << (res.ok ? "true" : "false")
                   << " conf=" << res.confidence
                   << " latency_ms=" << res.latency_ms
-                  << " caption=\"" << res.caption << "\"\n";
+                  << " caption=\"" << res.caption << "\"";
+        if (res.has_adas_triage) {
+            std::cout << " adas_ok=" << (res.adas_triage_ok ? "true" : "false")
+                      << " hazard=" << (res.pedestrian_hazard ? "true" : "false")
+                      << " brake=" << res.brake_urgency
+                      << " action=" << res.lane_action;
+        }
+        std::cout << "\n";
         if (!res.ok) {
             ++failures;
         }
@@ -134,6 +145,7 @@ int main(int argc, char* argv[]) {
     bool demo_mode = false;
     bool allow_stub = false;
     std::string server_endpoint;
+    std::string decision_endpoint;
     std::string channel_name = "vlm_server";
     int rt_prio = 0;
     unsigned long cpu_mask = 0;
@@ -150,6 +162,9 @@ int main(int argc, char* argv[]) {
             server_endpoint = argv[++i];
         } else if (arg.rfind("--server=", 0) == 0) {
             server_endpoint = arg.substr(9);
+        } else if (arg == "--decision-endpoint") {
+            if (i + 1 >= argc) { print_usage(argv[0]); return 2; }
+            decision_endpoint = argv[++i];
         } else if (arg == "--channel") {
             if (i + 1 >= argc) { print_usage(argv[0]); return 2; }
             channel_name = argv[++i];
@@ -173,7 +188,7 @@ int main(int argc, char* argv[]) {
     }
 
     if (demo_mode) {
-        return run_demo(server_endpoint, allow_stub);
+        return run_demo(server_endpoint, decision_endpoint, allow_stub);
     }
 
     if (server_endpoint.empty()) {
@@ -184,6 +199,7 @@ int main(int argc, char* argv[]) {
     vlm::VlmPipeline pipeline;
     vlm::VlmConfig cfg;
     cfg.server_endpoint = server_endpoint;
+    cfg.decision_endpoint = decision_endpoint;
     cfg.max_image_dim = max_dim;
     cfg.allow_offline_stub = false;
     if (!pipeline.init(cfg)) {

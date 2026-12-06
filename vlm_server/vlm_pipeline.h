@@ -18,6 +18,7 @@ struct VlmConfig {
     int max_tokens = 64;
     std::uint32_t max_image_dim = 0; // 0 = native size; >0 downscales longer edge before BMP encode
     std::string server_endpoint; // host:port or http://host:port for live llama-server
+    std::string decision_endpoint; // Optional /v1/systemone or /v1/decisions ADAS triage endpoint
     bool allow_offline_stub = false; // Must be explicitly enabled for offline tests without server
 };
 
@@ -27,6 +28,14 @@ struct VlmResult {
     float confidence = 0.0f;
     double latency_ms = 0.0;
     bool ok = false;
+
+    // Optional Typed ADAS Triage result (populated when decision_endpoint is set; fail-closed on error)
+    bool has_adas_triage = false;
+    bool adas_triage_ok = false;
+    bool pedestrian_hazard = true; // Fail-closed conservative default when triage runs & fails
+    float brake_urgency = 1.0f;
+    std::string lane_action = "EMERGENCY_STOP";
+    std::string decision_error;
 };
 
 class VlmPipeline {

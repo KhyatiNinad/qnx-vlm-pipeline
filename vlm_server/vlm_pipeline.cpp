@@ -328,6 +328,159 @@ bool extract_choice_message_content(const std::string& body, std::string& out) {
     return parse_json_string(body, pos, out);
 }
 
+bool extract_endpoint_path(const std::string& url, std::string& path_out) {
+    path_out = "/v1/systemone";
+    std::string work = url;
+    if (work.rfind("http://", 0) == 0) work.erase(0, 7);
+    const auto slash = work.find('/');
+    if (slash != std::string::npos && slash + 1 <= work.size()) {
+        path_out = work.substr(slash);
+        if (path_out.empty()) path_out = "/v1/systemone";
+    }
+    return true;
+}
+
+bool query_adas_decision_endpoint(const std::string& endpoint,
+                                  const std::string& scene_caption,
+                                  VlmResult& out) {
+    out.has_adas_triage = true;
+    out.adas_triage_ok = false;
+    out.pedestrian_hazard = true;
+    out.brake_urgency = 1.0f;
+    out.lane_action = "EMERGENCY_STOP";
+
+#if !(defined(__unix__) || defined(__QNXNTO__))
+    (void)endpoint; (void)scene_caption;
+    out.decision_error = "DECISION_BRIDGE_UNSUPPORTED_OS";
+    return false;
+#else
+    std::string host, port, path;
+    if (!parse_host_port(endpoint, host, port)) {
+        out.decision_error = "DECISION_ENDPOINT_INVALID";
+        return false;
+    }
+    (void)extract_endpoint_path(endpoint, path);
+
+    struct addrinfo hints {};
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    struct addrinfo* res = nullptr;
+    if (getaddrinfo(host.c_str(), port.c_str(), &hints, &res) != 0 || !res) {
+        out.decision_error = "DECISION_DNS_FAILED";
+        return false;
+    }
+    int fd = -1;
+    for (struct addrinfo* rp = res; rp != nullptr; rp = rp->ai_next) {
+        fd = socket(rp->ai_family, rp->ai_socktype, rp->ai_protocol);
+        if (fd < 0) continue;
+        struct timeval tv {3, 0};
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+        if (connect(fd, rp->ai_addr, rp->ai_addrlen) == 0) break;
+        ::close(fd);
+        fd = -1;
+    }
+    freeaddrinfo(res);
+    if (fd < 0) {
+        out.decision_error = "DECISION_CONNECT_FAILED";
+        return false;
+    }
+
+    const std::string json_body =
+        "{\"model\":\"laya-latest\",\"state\":{\"camera_caption\":\"" + json_escape(scene_caption) + "\"},"
+        "\"questions\":{"
+        "\"pedestrian_hazard\":{\"type\":\"noul\",\"instructions\":\"Is there a pedestrian or collision hazard ahead?\"},"
+        "\"brake_urgency\":{\"type\":\"score\",\"instructions\":\"Braking urgency 0 (none) to 3 (emergency)\",\"criteria\":[\"0\",\"1\",\"2\",\"3\"]},"
+        "\"lane_action\":{\"type\":\"choice\",\"instructions\":\"Select driving action\",\"criteria\":[\"KEEP_LANE\",\"SLOW_DOWN\",\"BRAKE_YIELD\",\"EMERGENCY_STOP\"]}"
+        "}}";
+
+    std::ostringstream req_ss;
+    req_ss << "POST " << path << " HTTP/1.1\r\n"
+           << "Host: " << host << ":" << port << "\r\n"
+           << "Content-Type: application/json\r\n"
+           << "Content-Length: " << json_body.size() << "\r\n"
+           << "Connection: close\r\n\r\n"
+           << json_body;
+    const std::string req_str = req_ss.str();
+
+#ifdef MSG_NOSIGNAL
+    const int sflags = MSG_NOSIGNAL;
+#else
+    const int sflags = 0;
+#endif
+    std::size_t off = 0;
+    while (off < req_str.size()) {
+        const ssize_t w = send(fd, req_str.data() + off, req_str.size() - off, sflags);
+        if (w <= 0) {
+            if (w < 0 && errno == EINTR) continue;
+            ::close(fd);
+            out.decision_error = "DECISION_SEND_FAILED";
+            return false;
+        }
+        off += static_cast<std::size_t>(w);
+    }
+
+    std::string raw;
+    char buf[4096];
+    while (raw.size() < 65536) {
+        const ssize_t r = recv(fd, buf, sizeof(buf), 0);
+        if (r < 0) {
+            if (errno == EINTR) continue;
+            break;
+        }
+        if (r == 0) break;
+        raw.append(buf, static_cast<std::size_t>(r));
+    }
+    ::close(fd);
+
+    const auto hdr_end = raw.find("\r\n\r\n");
+    if (hdr_end == std::string::npos) {
+        out.decision_error = "DECISION_BAD_HTTP";
+        return false;
+    }
+    const int code = std::atoi(raw.c_str() + raw.find(' ') + 1);
+    if (code < 200 || code >= 300) {
+        out.decision_error = "DECISION_HTTP_" + std::to_string(code);
+        return false;
+    }
+    const std::string body = raw.substr(hdr_end + 4);
+    if (body.find("\"ok\":true") == std::string::npos ||
+        body.find("\"abstained\":false") == std::string::npos) {
+        out.decision_error = "DECISION_ABSTAINED";
+        return false;
+    }
+
+    const auto ped_p = body.find("\"pedestrian_hazard\"");
+    if (ped_p != std::string::npos) {
+        const auto n_p = body.find("\"noul\":", ped_p);
+        if (n_p != std::string::npos) {
+            out.pedestrian_hazard = (body.compare(n_p + 7, 5, "false") != 0);
+        }
+    }
+    const auto brk_p = body.find("\"brake_urgency\"");
+    if (brk_p != std::string::npos) {
+        const auto e_p = body.find("\"expected_score\":", brk_p);
+        if (e_p != std::string::npos) {
+            out.brake_urgency = static_cast<float>(std::strtod(body.c_str() + e_p + 17, nullptr));
+        }
+    }
+    const auto ln_p = body.find("\"lane_action\"");
+    if (ln_p != std::string::npos) {
+        auto c_p = body.find("\"choice\":", ln_p);
+        if (c_p != std::string::npos) {
+            c_p += 9;
+            std::string chosen;
+            if (parse_json_string(body, c_p, chosen) && !chosen.empty()) {
+                out.lane_action = chosen;
+            }
+        }
+    }
+    out.adas_triage_ok = true;
+    out.decision_error = "OK";
+    return true;
+#endif
+}
+
 bool query_llama_server(const std::string& endpoint,
                         const Frame& frame,
                         const std::string& user_prompt,
@@ -595,6 +748,14 @@ bool VlmPipeline::init(const VlmConfig& config) {
             return false;
         }
     }
+    if (!config.decision_endpoint.empty()) {
+        std::string host;
+        std::string port;
+        if (!parse_host_port(config.decision_endpoint, host, port)) {
+            initialized_ = false;
+            return false;
+        }
+    }
     config_ = config;
     initialized_ = true;
     return true;
@@ -662,6 +823,10 @@ VlmResult VlmPipeline::process_frame(const Frame& frame, const std::string& prom
     } else {
         res.caption = "NO_VLM_BACKEND_CONFIGURED";
         res.ok = false;
+    }
+
+    if (res.ok && !config_.decision_endpoint.empty()) {
+        (void)query_adas_decision_endpoint(config_.decision_endpoint, res.caption, res);
     }
 
     const auto t1 = std::chrono::steady_clock::now();
