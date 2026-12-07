@@ -1,7 +1,7 @@
 # qnx-vlm-pipeline
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![Target: QNX 8.0](https://img.shields.io/badge/Target-QNX%20Neutrino%208.0-green.svg)](#prerequisites)
+[![Target: QNX 8.0](https://img.shields.io/badge/Target-QNX%20OS%208.0-green.svg)](#prerequisites)
 
 **Bounded, fail-closed multimodal vision-language pipeline (`FrameQueue` + `VlmPipeline` + `vlm_server`) integrating with the official QNX 8.0 `llama.cpp` APK (`llama-server --mmproj`).**
 
