@@ -29,6 +29,16 @@ flowchart LR
 
 ---
 
+## Quick Start
+
+- **QNX Version:** QNX OS 8.0 / QNX SDP 8.0.0 (`qnx800`)
+- **Target:** QEMU `x86_64` with KVM (`QSTI` image: `output/ifs.bin` + `output/disk-qemu.vmdk`, 6 vCPUs, 8 GB RAM, SSH on `127.0.0.1:2222` as `qnxuser`), booted via `run-qsti-8g-fast.sh` (cross-compilation also supports `aarch64le`)
+- **Toolchain:** QNX SDP 8.0 `qcc` / `q++` (`gcc_ntox86_64` / `gcc_ntoaarch64le`), CMake (`cmake/qnx-toolchain.cmake`), and official `llama.cpp` (`0.0.9006-r1`) APK on WSL2 Ubuntu 24.04
+
+For full step-by-step instructions on installing WSL2, QNX SDP 8.0, QEMU/KVM, unpacking and booting the QSTI image with `run-qsti-8g-fast.sh`, configuring passwordless SSH, and installing QNX APKs, see the **[QNX OS 8.0 Environment Setup Guide](docs/qnx-environment-setup.md)**.
+
+---
+
 ## Prerequisites & Model Setup
 
 Do **not** compile `llama.cpp` from source. Install the official APK package on QNX 8.0:
