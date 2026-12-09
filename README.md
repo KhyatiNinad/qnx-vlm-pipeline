@@ -1,19 +1,35 @@
-# qnx-vlm-pipeline
+# QNX Multimodal VLM Pipeline (`qnx-vlm-pipeline`)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![Target: QNX 8.0](https://img.shields.io/badge/Target-QNX%20OS%208.0-green.svg)](#prerequisites)
+[![Target: QNX OS 8.0](https://img.shields.io/badge/Target-QNX%20OS%208.0-green.svg)](#prerequisites--model-setup)
 
-**Bounded, fail-closed multimodal vision-language SDK & IPC service (`FrameQueue` + `VlmPipeline` + `vlm_server` + `vlm_ipc.h`) integrating with the official QNX 8.0 `llama.cpp` APK (`llama-server --mmproj`) and optional [`qnx-decision-inference`](https://github.com/KhyatiNinad/qnx-decision-inference) ADAS hazard triage.**
+**Bounded, fail-closed multimodal vision-language C++17 SDK and QNX IPC service (`FrameQueue` + `VlmPipeline` + `vlm_server` + `vlm_ipc.h`) integrating with the official QNX OS 8.0 `llama.cpp` APK (`llama-server --mmproj`) and optional [`qnx-decision-inference`](https://github.com/KhyatiNinad/qnx-decision-inference) ADAS hazard triage.**
+
+> **Timing Caveat:** All timing figures are **Grade C — QEMU Emulated** (software-emulation results only). No hardware benchmarks are claimed; results on real QNX hardware will differ.
 
 ---
 
-## Overview & Design
+## What Is `qnx-vlm-pipeline`?
 
-Rather than compiling `llama.cpp` from source or mixing incompatible C++ ABIs, `qnx-vlm-pipeline` runs vision-language inference out-of-process against QNX 8.0's official `llama-server` package over HTTP:
+`qnx-vlm-pipeline` brings **bounded, fail-closed vision-language inference** to **QNX OS 8.0** for automotive ADAS and edge perception workloads.
 
-- **`FrameQueue` (`vlm_server/frame_queue.{h,cpp}`):** Fixed-capacity mutex/condition-variable ring buffer with **drop-oldest** eviction under frame overload (`pushed`, `dropped`, `close()` wakeup).
-- **`VlmPipeline` (`vlm_server/vlm_pipeline.{h,cpp}`):** Validates frame bounds, encodes raw RGB/RGBA pixels as 24-bit BMP `image_url` payloads (`data:image/bmp;base64,...`), enforces CRLF injection rejection, supports HTTP/1.1 keep-alive + IPv6 + chunked replies, and **fails closed** (`VLM_SERVER_ERROR:*`) unless `--allow-stub` is explicitly enabled for offline tests.
-- **`vlm_server` Daemon (`vlm_server/main.cpp`):** Exposes QNX `name_attach` / `MsgReceive` IPC service loop (`__QNXNTO__`), `SCHED_FIFO` priority (`--prio`), `ThreadCtl(_NTO_TCTL_RUNMASK)` CPU pinning (`--pin-cpu`), and `mlockall`.
+Rather than compiling `llama.cpp` from source or mixing incompatible C++ ABIs inside a safety-relevant daemon, `qnx-vlm-pipeline` runs multimodal inference **out-of-process** against QNX OS 8.0's official `llama.cpp` APK (`llama-server --mmproj`) over hardened HTTP/1.1, while exposing a native QNX `name_attach` / `MsgReceive` IPC channel and a drop-oldest `FrameQueue` so camera capture threads never block under burst load.
+
+---
+
+## Deployment Topology
+
+![QNX OS 8.0 Deployment Topology](docs/assets/qnx-deployment-topology.svg)
+
+---
+
+## Architecture & Bounded Pipeline
+
+![QNX VLM Pipeline Architecture](docs/assets/vlm-pipeline-architecture.svg)
+
+- **`FrameQueue` (`vlm_server/frame_queue.{h,cpp}`):** Fixed-capacity mutex/condition-variable ring buffer with **drop-oldest** eviction under frame overload (`pushed`, `dropped_count()`, `close()` unblock).
+- **`VlmPipeline` (`vlm_server/vlm_pipeline.{h,cpp}`):** Validates frame dimensions and optional downscaling (`--max-dim`), encodes raw RGB/RGBA pixels as 24-bit BMP `image_url` payloads (`data:image/bmp;base64,...`), enforces CRLF injection rejection, supports HTTP/1.1 keep-alive + IPv6 + chunked replies, and **fails closed** (`VLM_SERVER_ERROR:*`) unless `--allow-stub` is explicitly enabled for offline tests.
+- **`vlm_server` Daemon (`vlm_server/main.cpp`):** Exposes QNX `name_attach` / `MsgReceive` / `MsgReply` IPC (`__QNXNTO__`) with `ConnectClientInfo()` EUID verification, `SCHED_FIFO` priority (`--prio`), `ThreadCtl(_NTO_TCTL_RUNMASK)` CPU pinning (`--pin-cpu`), `mlockall`, and optional post-VLM ADAS triage (`--decision-endpoint`).
 
 ```mermaid
 flowchart LR
@@ -21,6 +37,7 @@ flowchart LR
   FQ -->|"pop(Frame)"| PIP["VlmPipeline (Validate -> BMP + Base64 -> JSON)"]
   PIP -->|"HTTP POST /v1/chat/completions"| LS["llama-server (QNX apk 0.0.9006-r1, --mmproj, :8080)"]
   LS -->|"JSON / Chunked Reply"| PIP
+  PIP -->|"Optional --decision-endpoint"| ADAS["ADAS Decision Triage (/v1/systemone)"]
   PIP -->|"Error?"| FC["Fail Closed (ok=false, VLM_SERVER_ERROR)"]
 ```
 
@@ -38,10 +55,10 @@ For full step-by-step instructions on installing WSL2, QNX SDP 8.0, QEMU/KVM, un
 
 ## Prerequisites & Model Setup
 
-Do **not** compile `llama.cpp` from source. Install the official APK package on QNX 8.0:
+Do **not** compile `llama.cpp` from source. Install the official APK package on QNX OS 8.0:
 
 ```sh
-# On QNX 8.0 target
+# On QNX OS 8.0 target
 apk update && apk add llama.cpp
 ```
 
@@ -108,4 +125,4 @@ cmake --build build-qnx -j
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 > **Trademark Notice:** `"QNX"` is a descriptive term only. This project is not affiliated with, sponsored by, or endorsed by BlackBerry Limited or QNX Software Systems.  
-> **Timing Caveat:** All timing figures are QEMU/software-emulation results only. No hardware benchmarks are claimed. Results on real QNX hardware will differ.
+> **Timing Caveat:** All timing figures are **Grade C — QEMU Emulated** (software-emulation results only). No hardware benchmarks are claimed; results on real QNX hardware will differ.

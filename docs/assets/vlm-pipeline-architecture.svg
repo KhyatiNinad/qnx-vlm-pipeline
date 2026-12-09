@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg-mesh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+
+    <radialGradient id="orb-sky" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-indigo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-mint" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-amber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="glass-white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.68"/>
+    </linearGradient>
+    <linearGradient id="glass-indigo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef2ff" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#e0e7ff" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#fef3c7" stop-opacity="0.78"/>
+    </linearGradient>
+
+    <filter id="glass-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <filter id="chip-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="580" rx="16" fill="url(#bg-mesh)"/>
+  <circle cx="200" cy="150" r="210" fill="url(#orb-indigo)"/>
+  <circle cx="580" cy="290" r="250" fill="url(#orb-sky)"/>
+  <circle cx="1010" cy="180" r="220" fill="url(#orb-mint)"/>
+  <circle cx="880" cy="480" r="180" fill="url(#orb-amber)"/>
+
+  <!-- Header -->
+  <text x="44" y="48" font-size="22" font-weight="700" fill="#0f172a" letter-spacing="-0.3">
+    qnx-vlm-pipeline — Bounded Fail-Closed Architecture
+  </text>
+  <text x="44" y="72" font-size="13" fill="#475569">
+    Drop-Oldest FrameQueue → Zero-Dep BMP+Base64 Encoder → Hardened HTTP/1.1 → Out-of-Process llama-server + Optional ADAS Triage
+  </text>
+
+  <!-- Stage 1: Ingress -->
+  <g filter="url(#glass-shadow)">
+    <rect x="44" y="106" width="248" height="270" rx="14" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="44" y="106" width="248" height="5" rx="2.5" fill="#6366f1"/>
+    <text x="64" y="140" font-size="14.5" font-weight="700" fill="#312e81">1. Camera / IPC Ingress</text>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="62" y="160" width="212" height="90" rx="10" fill="url(#glass-indigo)" stroke="#c7d2fe" stroke-width="1"/>
+      <text x="76" y="182" font-size="12" font-weight="600" fill="#3730a3">QNX Native IPC (vlm_ipc.h)</text>
+      <text x="76" y="202" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">name_open + MsgSend</text>
+      <text x="76" y="219" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">ConnectClientInfo() EUID</text>
+      <text x="76" y="236" font-size="10" fill="#475569">VlmIpcMsg → VlmIpcReply</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="62" y="266" width="212" height="92" rx="10" fill="url(#glass-blue)" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="76" y="288" font-size="12" font-weight="600" fill="#075985">C++17 Library SDK</text>
+      <text x="76" y="308" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">qnx_vlm_pipeline::vlm_core</text>
+      <text x="76" y="325" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">SCHED_FIFO + RUNMASK</text>
+      <text x="76" y="342" font-size="10" fill="#475569">mlockall(MCL_CURRENT|FUTURE)</text>
+    </g>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="292" y1="240" x2="334" y2="240" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-sky)"/>
+
+  <!-- Stage 2: FrameQueue -->
+  <g filter="url(#glass-shadow)">
+    <rect x="342" y="106" width="248" height="270" rx="14" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="342" y="106" width="248" height="5" rx="2.5" fill="#0284c7"/>
+    <text x="362" y="140" font-size="14.5" font-weight="700" fill="#0c4a6e">2. FrameQueue</text>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="360" y="160" width="212" height="106" rx="10" fill="url(#glass-blue)" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="374" y="182" font-size="12" font-weight="600" fill="#075985">Drop-Oldest Bounded Ring</text>
+      <text x="374" y="203" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">Fixed capacity N</text>
+      <text x="374" y="220" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">Evicts oldest on burst</text>
+      <text x="374" y="237" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">Tracks dropped_count()</text>
+      <text x="374" y="254" font-size="10" fill="#475569">Capture thread never blocks</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="360" y="282" width="212" height="76" rx="10" fill="url(#glass-white)" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="374" y="304" font-size="12" font-weight="600" fill="#0f172a">Lifecycle Safety</text>
+      <text x="374" y="324" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">close() unblocks pop()</text>
+      <text x="374" y="341" font-size="10" fill="#475569">Clean shutdown on SIGINT/TERM</text>
+    </g>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="590" y1="240" x2="632" y2="240" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-sky)"/>
+
+  <!-- Stage 3: VlmPipeline -->
+  <g filter="url(#glass-shadow)">
+    <rect x="640" y="106" width="256" height="270" rx="14" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="640" y="106" width="256" height="5" rx="2.5" fill="#0ea5e9"/>
+    <text x="660" y="140" font-size="14.5" font-weight="700" fill="#0c4a6e">3. VlmPipeline</text>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="658" y="160" width="220" height="96" rx="10" fill="url(#glass-blue)" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="672" y="182" font-size="12" font-weight="600" fill="#075985">Validate &amp; Encode</text>
+      <text x="672" y="202" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">Bounds &amp; optional downscale</text>
+      <text x="672" y="219" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">24-bit BMP + Base64 URI</text>
+      <text x="672" y="236" font-size="10" fill="#475569">Pure C++17 (no OpenCV/libpng)</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="658" y="272" width="220" height="86" rx="10" fill="url(#glass-mint)" stroke="#a7f3d0" stroke-width="1"/>
+      <text x="672" y="294" font-size="12" font-weight="600" fill="#065f46">Hardened HTTP/1.1 Client</text>
+      <text x="672" y="314" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">Keep-alive + chunked decode</text>
+      <text x="672" y="331" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">IPv6 + CRLF guard + MSG_NOSIGNAL</text>
+      <text x="672" y="347" font-size="10" fill="#475569">EINTR-safe socket I/O (-lsocket)</text>
+    </g>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="896" y1="240" x2="938" y2="240" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-mint)"/>
+
+  <!-- Stage 4: Out-of-Process Inference -->
+  <g filter="url(#glass-shadow)">
+    <rect x="946" y="106" width="210" height="270" rx="14" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="946" y="106" width="210" height="5" rx="2.5" fill="#10b981"/>
+    <text x="964" y="140" font-size="14.5" font-weight="700" fill="#064e3b">4. Inference &amp; Triage</text>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="962" y="160" width="178" height="96" rx="10" fill="url(#glass-mint)" stroke="#a7f3d0" stroke-width="1"/>
+      <text x="974" y="182" font-size="12" font-weight="600" fill="#065f46">llama-server APK</text>
+      <text x="974" y="202" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">0.0.9006-r1 --mmproj</text>
+      <text x="974" y="219" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">Qwen3.5-2B-UD-Q4_K_XL</text>
+      <text x="974" y="236" font-size="10" fill="#475569">Process/ABI isolated :8080</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="962" y="272" width="178" height="86" rx="10" fill="url(#glass-indigo)" stroke="#c7d2fe" stroke-width="1"/>
+      <text x="974" y="294" font-size="12" font-weight="600" fill="#3730a3">ADAS Decision Hook</text>
+      <text x="974" y="314" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">--decision-endpoint</text>
+      <text x="974" y="331" font-size="10.5" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">POST /v1/systemone</text>
+      <text x="974" y="347" font-size="10" fill="#475569">hazard, brake, lane_action</text>
+    </g>
+  </g>
+
+  <!-- Bottom Fail-Closed Bar -->
+  <g filter="url(#glass-shadow)">
+    <rect x="44" y="408" width="1112" height="114" rx="14" fill="url(#glass-amber)" stroke="#f59e0b" stroke-width="1.2"/>
+    <text x="68" y="438" font-size="14" font-weight="700" fill="#92400e">Fail-Closed Safety Contract (Default Behavior — No Silent Fallback)</text>
+    <text x="68" y="462" font-size="12" fill="#78350f">
+      • Unreachable llama-server or invalid frame → ok = false, caption = "VLM_SERVER_ERROR:*" (stub requires explicit --allow-stub)
+    </text>
+    <text x="68" y="484" font-size="12" fill="#78350f">
+      • Unreachable ADAS decision endpoint → adas_triage_ok = false, pedestrian_hazard = true, lane_action = "EMERGENCY_STOP"
+    </text>
+    <text x="68" y="506" font-size="12" fill="#78350f">
+      • Unverified QNX IPC client EUID or version mismatch → MsgReply rejected ("CLIENT_IDENTITY_UNVERIFIED" / "INVALID_IPC_VERSION")
+    </text>
+  </g>
+
+  <!-- Arrow from Stage 3 down to Fail-Closed Bar -->
+  <line x1="768" y1="376" x2="768" y2="402" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+  <!-- Footer -->
+  <text x="44" y="554" font-size="11" fill="#64748b">
+    Apache 2.0 · QNX is a descriptive term only; not affiliated with BlackBerry/QNX · Timing figures are Grade C — QEMU Emulated.
+  </text>
+</svg>

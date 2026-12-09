@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <defs>
+    <!-- Bright professional ambient canvas matching README SVGs -->
+    <linearGradient id="bg-mesh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="48%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+
+    <!-- Soft ambient color orbs behind frosted glass -->
+    <radialGradient id="orb-sky" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-indigo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-mint" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-amber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Frosted glass panel fill gradients -->
+    <linearGradient id="glass-white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.68"/>
+    </linearGradient>
+    <linearGradient id="glass-indigo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef2ff" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#e0e7ff" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#fef3c7" stop-opacity="0.78"/>
+    </linearGradient>
+
+    <filter id="glass-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <filter id="chip-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrow-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <!-- Background & Ambient Orbs -->
+  <rect width="1200" height="620" rx="16" fill="url(#bg-mesh)"/>
+  <circle cx="190" cy="140" r="220" fill="url(#orb-indigo)"/>
+  <circle cx="600" cy="340" r="260" fill="url(#orb-sky)"/>
+  <circle cx="1020" cy="170" r="240" fill="url(#orb-mint)"/>
+  <circle cx="960" cy="520" r="190" fill="url(#orb-amber)"/>
+
+  <!-- Header -->
+  <text x="44" y="48" font-size="22" font-weight="700" fill="#0f172a" letter-spacing="-0.3">
+    qnx-vlm-pipeline — Deployment Topology
+  </text>
+  <text x="44" y="72" font-size="13" fill="#475569">
+    Bounded Multimodal VLM Pipeline: Developer IDE → QNX SDP 8.0 Host → QNX OS 8.0 Target (QEMU / Hardware)
+  </text>
+
+  <!-- Grade C Badge -->
+  <rect x="936" y="28" width="220" height="32" rx="16" fill="url(#glass-amber)" stroke="#f59e0b" stroke-width="1"/>
+  <circle cx="954" cy="44" r="4.5" fill="#d97706"/>
+  <text x="966" y="48.5" font-size="11.5" font-weight="600" fill="#92400e">Grade C — QEMU Emulated</text>
+
+  <!-- Column 1: Developer Machine -->
+  <g filter="url(#glass-shadow)">
+    <rect x="44" y="102" width="320" height="448" rx="14" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="44" y="102" width="320" height="5" rx="2.5" fill="#6366f1"/>
+    <text x="66" y="138" font-size="15" font-weight="700" fill="#312e81">1. Developer Machine</text>
+    <text x="66" y="158" font-size="11.5" fill="#64748b">Antigravity IDE + QNX Agentic Kit MCP</text>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="64" y="178" width="280" height="96" rx="10" fill="url(#glass-indigo)" stroke="#c7d2fe" stroke-width="1"/>
+      <text x="80" y="202" font-size="12.5" font-weight="600" fill="#3730a3">Static &amp; RT Safety Gates</text>
+      <text x="80" y="224" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">qnx_rt_lint (R01–R09)</text>
+      <text x="80" y="242" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">ctest (test_vlm 5/5)</text>
+      <text x="80" y="260" font-size="10.5" fill="#475569">Verifies drop-oldest, BMP &amp; fail-closed</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="64" y="292" width="280" height="108" rx="10" fill="url(#glass-blue)" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="80" y="316" font-size="12.5" font-weight="600" fill="#075985">C++17 SDK &amp; IPC Sources</text>
+      <text x="80" y="338" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">FrameQueue + VlmPipeline</text>
+      <text x="80" y="356" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">vlm_server + vlm_ipc.h</text>
+      <text x="80" y="374" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">bench_vlm + external_vlm_app</text>
+      <text x="80" y="391" font-size="10.5" fill="#475569">Zero third-party image/HTTP deps</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="64" y="418" width="280" height="110" rx="10" fill="url(#glass-white)" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="80" y="442" font-size="12.5" font-weight="600" fill="#0f172a">Host Verification</text>
+      <text x="80" y="464" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">ASan / UBSan Host Build</text>
+      <text x="80" y="482" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">Mock HTTP + AF_UNIX IPC</text>
+      <text x="80" y="502" font-size="10.5" fill="#475569">Validates chunked decoding &amp; CRLF guard</text>
+    </g>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="364" y1="326" x2="432" y2="326" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-sky)"/>
+  <text x="398" y="314" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0369a1">CMake</text>
+  <text x="398" y="344" text-anchor="middle" font-size="10" fill="#64748b">qcc / q++</text>
+
+  <!-- Column 2: QNX SDP 8.0 Host (WSL2) -->
+  <g filter="url(#glass-shadow)">
+    <rect x="440" y="102" width="320" height="448" rx="14" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="440" y="102" width="320" height="5" rx="2.5" fill="#0284c7"/>
+    <text x="462" y="138" font-size="15" font-weight="700" fill="#0c4a6e">2. QNX SDP 8.0 Host</text>
+    <text x="462" y="158" font-size="11.5" fill="#64748b">WSL2 Ubuntu 24.04 Cross-Compile</text>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="460" y="178" width="280" height="106" rx="10" fill="url(#glass-blue)" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="476" y="202" font-size="12.5" font-weight="600" fill="#075985">QNX Toolchain &amp; Linking</text>
+      <text x="476" y="224" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">cmake/qnx-toolchain.cmake</text>
+      <text x="476" y="242" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">gcc_ntox86_64 | aarch64le</text>
+      <text x="476" y="260" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">Links -lsocket (QNX TCP/IP)</text>
+      <text x="476" y="276" font-size="10.5" fill="#475569">No llama.cpp source build or ABI mixing</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="460" y="302" width="280" height="114" rx="10" fill="url(#glass-mint)" stroke="#a7f3d0" stroke-width="1"/>
+      <text x="476" y="326" font-size="12.5" font-weight="600" fill="#065f46">Cross-Compiled Artifacts</text>
+      <text x="476" y="348" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">build-qnx/vlm_server/vlm_server</text>
+      <text x="476" y="366" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">build-qnx/bench_vlm</text>
+      <text x="476" y="384" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">build-qnx/test_vlm</text>
+      <text x="476" y="402" font-size="10.5" fill="#475569">Staged to QNX target via scp -P 2222</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="460" y="434" width="280" height="94" rx="10" fill="url(#glass-amber)" stroke="#fde68a" stroke-width="1"/>
+      <text x="476" y="458" font-size="12.5" font-weight="600" fill="#92400e">QEMU / KVM Runner</text>
+      <text x="476" y="480" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">run-qsti-8g-fast.sh (8 GiB)</text>
+      <text x="476" y="498" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">SSH Forward: 127.0.0.1:2222</text>
+      <text x="476" y="514" font-size="10.5" fill="#78350f">6 vCPUs, QSTI ifs.bin + disk-qemu.vmdk</text>
+    </g>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="760" y1="326" x2="828" y2="326" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-mint)"/>
+  <text x="794" y="314" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">SCP / SSH</text>
+  <text x="794" y="344" text-anchor="middle" font-size="10" fill="#64748b">Port 2222</text>
+
+  <!-- Column 3: QNX OS 8.0 Target -->
+  <g filter="url(#glass-shadow)">
+    <rect x="836" y="102" width="320" height="448" rx="14" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="836" y="102" width="320" height="5" rx="2.5" fill="#10b981"/>
+    <text x="858" y="138" font-size="15" font-weight="700" fill="#064e3b">3. QNX OS 8.0 Target</text>
+    <text x="858" y="158" font-size="11.5" fill="#64748b">QEMU x86_64 / ARM64 Hardware</text>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="856" y="178" width="280" height="114" rx="10" fill="url(#glass-mint)" stroke="#a7f3d0" stroke-width="1"/>
+      <text x="872" y="202" font-size="12.5" font-weight="600" fill="#065f46">vlm_server IPC Daemon</text>
+      <text x="872" y="224" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">name_attach / MsgReceive</text>
+      <text x="872" y="242" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">ConnectClientInfo() auth</text>
+      <text x="872" y="260" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">SCHED_FIFO + ThreadCtl + mlockall</text>
+      <text x="872" y="278" font-size="10.5" fill="#475569">Fails closed (ok=false) if server down</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="856" y="310" width="280" height="114" rx="10" fill="url(#glass-blue)" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="872" y="334" font-size="12.5" font-weight="600" fill="#075985">llama-server APK (0.0.9006-r1)</text>
+      <text x="872" y="356" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">Qwen3.5-2B-UD-Q4_K_XL.gguf</text>
+      <text x="872" y="374" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">--mmproj mmproj-F16.gguf</text>
+      <text x="872" y="392" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">HTTP :8080 /v1/chat/completions</text>
+      <text x="872" y="410" font-size="10.5" fill="#475569">Process-isolated multimodal inference</text>
+    </g>
+
+    <g filter="url(#chip-shadow)">
+      <rect x="856" y="442" width="280" height="86" rx="10" fill="url(#glass-indigo)" stroke="#c7d2fe" stroke-width="1"/>
+      <text x="872" y="466" font-size="12.5" font-weight="600" fill="#3730a3">Optional ADAS Decision Hook</text>
+      <text x="872" y="488" font-size="11" fill="#1e293b" font-family="Cascadia Mono, Consolas, monospace">--decision-endpoint :8081</text>
+      <text x="872" y="506" font-size="10.5" fill="#475569">Typed hazard/brake/lane triage (zero coupling)</text>
+    </g>
+  </g>
+
+  <!-- Footer -->
+  <text x="44" y="590" font-size="11" fill="#64748b">
+    Apache 2.0 · QNX is a descriptive term only; not affiliated with BlackBerry/QNX · All QEMU latency figures are Grade C — QEMU Emulated (relative only).
+  </text>
+</svg>
