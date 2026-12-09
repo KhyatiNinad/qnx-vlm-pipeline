@@ -1,6 +1,6 @@
 // External consumer example for qnx_vlm_pipeline SDK.
 // Supports both:
-//   --mode library : Direct C++ FrameQueue + VlmPipeline (+ optional entry-03 decision_endpoint)
+//   --mode library : Direct C++ FrameQueue + VlmPipeline (+ optional qnx-decision-inference decision_endpoint)
 //   --mode ipc     : QNX name_open/MsgSend (or host AF_UNIX) client to running vlm_server
 //
 // QNX is a descriptor only. Not affiliated with BlackBerry/QNX.

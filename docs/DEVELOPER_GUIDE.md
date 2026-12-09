@@ -4,6 +4,7 @@
 
 1. **C++17 Library SDK (`qnx_vlm_pipeline::vlm_core`):** Embed `FrameQueue` and `VlmPipeline` directly in your camera or perception app via `find_package(qnx_vlm_pipeline)` or `add_subdirectory` (unlimited frame resolution, optional `max_image_dim` downscaling).
 2. **Deployed QNX IPC Service (`vlm_server` + `vlm_ipc.h`):** Run `vlm_server` as a dedicated `SCHED_FIFO` daemon and connect from any external C++ process via `vlm::ipc_send_frame(...)` (`name_open` / `MsgSend` on QNX 8.0, `AF_UNIX` socket fallback on host).
+   - Optional ADAS hazard triage: connect `--decision-endpoint` to [`qnx-decision-inference`](https://github.com/KhyatiNinad/qnx-decision-inference) (`/v1/systemone`).
 
 ---
 
@@ -75,9 +76,9 @@ if (vlm::ipc_send_frame("vlm_server", req, reply, 5000)) {
 
 ---
 
-## 4. ADAS Hazard Triage (`entry-03-decision-inference`)
+## 4. ADAS Hazard Triage ([`qnx-decision-inference`](https://github.com/KhyatiNinad/qnx-decision-inference))
 
-When `--decision-endpoint` (`VlmConfig::decision_endpoint`) is set (e.g., `http://127.0.0.1:8090/v1/systemone`), `VlmPipeline` sends the generated VLM caption for typed hazard classification (`pedestrian_hazard`, `brake_urgency`, `lane_action`). If the endpoint is unreachable, times out, or returns an error, `VlmResult` **fails closed** (`adas_triage_ok = false`, `pedestrian_hazard = true`, `lane_action = "EMERGENCY_STOP"`).
+When `--decision-endpoint` (`VlmConfig::decision_endpoint`) is set (e.g., `http://127.0.0.1:8090/v1/systemone` served by [`qnx-decision-inference`](https://github.com/KhyatiNinad/qnx-decision-inference)), `VlmPipeline` sends the generated VLM caption for typed hazard classification (`pedestrian_hazard`, `brake_urgency`, `lane_action`). If the endpoint is unreachable, times out, or returns an error, `VlmResult` **fails closed** (`adas_triage_ok = false`, `pedestrian_hazard = true`, `lane_action = "EMERGENCY_STOP"`).
 
 ---
 

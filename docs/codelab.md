@@ -1,13 +1,13 @@
 # Codelab: Build & Run Dual-Mode VLM Inference on QNX OS 8.0
 
 > **Time:** ~25 minutes | **Target:** Host (Ubuntu/WSL2) & QNX OS 8.0 (`x86_64` QEMU)  
-> **Goal:** Install the `qnx_vlm_pipeline` SDK, build an external C++ app (`external_vlm_app`) using `find_package(qnx_vlm_pipeline)`, run it in both **Library Mode** (`FrameQueue` + `VlmPipeline` + `entry-03` ADAS triage) and **IPC Client Mode** (`vlm_ipc.h` → `vlm_server`), and cross-compile for QNX 8.0.
+> **Goal:** Install the `qnx_vlm_pipeline` SDK, build an external C++ app (`external_vlm_app`) using `find_package(qnx_vlm_pipeline)`, run it in both **Library Mode** (`FrameQueue` + `VlmPipeline` + [`qnx-decision-inference`](https://github.com/KhyatiNinad/qnx-decision-inference) ADAS triage) and **IPC Client Mode** (`vlm_ipc.h` → `vlm_server`), and cross-compile for QNX 8.0.
 
 ---
 
 ## Step 1: Build, Test (Release + ASan/UBSan), and Install the SDK
 
-From `entry-04-vlm-pipeline`:
+From the `qnx-vlm-pipeline` repository root:
 ```bash
 cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
 cmake --build build-host -j
@@ -42,9 +42,9 @@ cmake --build /tmp/ext_vlm_build -j
    /tmp/ext_vlm_build/external_vlm_app --mode library --allow-stub \
      --decision-endpoint http://127.0.0.1:1/v1/systemone
    ```
-   Observe `adas_ok=false hazard=true action=EMERGENCY_STOP` (fails closed when `entry-03` endpoint is unreachable).
+   Observe `adas_ok=false hazard=true action=EMERGENCY_STOP` (fails closed when the [`qnx-decision-inference`](https://github.com/KhyatiNinad/qnx-decision-inference) endpoint is unreachable).
 
-2. **Live `llama-server` + `entry-03` (`/v1/systemone`) Mode:**
+2. **Live `llama-server` + [`qnx-decision-inference`](https://github.com/KhyatiNinad/qnx-decision-inference) (`/v1/systemone`) Mode:**
    ```bash
    /tmp/ext_vlm_build/external_vlm_app --mode library \
      --server http://127.0.0.1:8080 \

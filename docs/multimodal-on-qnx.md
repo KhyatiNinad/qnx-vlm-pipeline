@@ -23,7 +23,7 @@ Then on target:
 
 ## 3. SDK & IPC Integration
 - Link `qnx_vlm_pipeline::vlm_core` via `find_package(qnx_vlm_pipeline)` or connect to `vlm_server` via `vlm_ipc.h`.
-- See [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) and [codelab.md](codelab.md) for full examples including `entry-03` `--decision-endpoint` ADAS triage.
+- See [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) and [codelab.md](codelab.md) for full examples including [`qnx-decision-inference`](https://github.com/KhyatiNinad/qnx-decision-inference) `--decision-endpoint` ADAS triage.
 
 ---
 
