@@ -3,10 +3,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Target: QNX 8.0](https://img.shields.io/badge/Target-QNX%20OS%208.0-green.svg)](#prerequisites)
 
-**Bounded, fail-closed multimodal vision-language pipeline (`FrameQueue` + `VlmPipeline` + `vlm_server`) integrating with the official QNX 8.0 `llama.cpp` APK (`llama-server --mmproj`).**
-
-> **Trademark Notice:** `"QNX"` is a descriptive term only. This project is not affiliated with, sponsored by, or endorsed by BlackBerry Limited or QNX Software Systems.  
-> **Timing Caveat:** All timing figures are QEMU/software-emulation results only. No hardware benchmarks are claimed. Results on real QNX hardware will differ.
+**Bounded, fail-closed multimodal vision-language SDK & IPC service (`FrameQueue` + `VlmPipeline` + `vlm_server` + `vlm_ipc.h`) integrating with the official QNX 8.0 `llama.cpp` APK (`llama-server --mmproj`) and optional `entry-03` ADAS hazard triage.**
 
 ---
 
@@ -94,14 +91,21 @@ cmake --build build-qnx -j
 
 ## CLI Reference
 
-- `vlm_server [--demo] [--allow-stub] [--server <host:port>] [--channel <name>] [--prio <1..255>] [--pin-cpu <mask>] [--max-dim <px>]`
+- `vlm_server [--demo] [--allow-stub] [--server <host:port>] [--decision-endpoint <url>] [--channel <name>] [--prio <1..255>] [--pin-cpu <mask>] [--max-dim <px>]`
 - `bench_vlm --server <host:port> [--frames N] [--prompt <text>]`
 - `scripts/run_llama_vlm.sh <model.gguf> <mmproj-F16.gguf> [port]`
 
-See [docs/multimodal-on-qnx.md](docs/multimodal-on-qnx.md) for architecture details.
+## Using as a Library SDK or QNX IPC Service
+
+- **Library Mode (`qnx_vlm_pipeline::vlm_core`):** Install via `cmake --install build-host --prefix /tmp/vlm_sdk_install` and link `qnx_vlm_pipeline::vlm_core` (`find_package(qnx_vlm_pipeline)`) to run `FrameQueue` + `VlmPipeline` at any resolution.
+- **IPC Service Mode (`vlm_ipc.h`):** Connect external QNX/host processes to `vlm_server` using `vlm::ipc_send_frame(...)`.
+- **Example & Guides:** See [examples/external_vlm_app/main.cpp](examples/external_vlm_app/main.cpp), [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md), [docs/codelab.md](docs/codelab.md), and [docs/multimodal-on-qnx.md](docs/multimodal-on-qnx.md).
 
 ---
 
 ## Licence & Notice
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+> **Trademark Notice:** `"QNX"` is a descriptive term only. This project is not affiliated with, sponsored by, or endorsed by BlackBerry Limited or QNX Software Systems.  
+> **Timing Caveat:** All timing figures are QEMU/software-emulation results only. No hardware benchmarks are claimed. Results on real QNX hardware will differ.

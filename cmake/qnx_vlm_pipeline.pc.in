@@ -1,0 +1,10 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@/qnx_vlm_pipeline
+
+Name: qnx_vlm_pipeline
+Description: QNX Multimodal Vision-Language Pipeline SDK (FrameQueue, VlmPipeline, vlm_ipc)
+Version: 0.2.0
+Libs: -L${libdir} -lvlm_core -pthread
+Cflags: -I${includedir}

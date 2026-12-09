@@ -4,6 +4,7 @@
  */
 
 #include "frame_queue.h"
+#include "vlm_ipc.h"
 #include "vlm_pipeline.h"
 
 #include <cerrno>
@@ -24,6 +25,11 @@
 #include <sys/mman.h>
 #include <sys/neutrino.h>
 #include <unistd.h>
+#elif defined(__unix__)
+#include <poll.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
 #endif
 
 namespace {
@@ -34,26 +40,21 @@ void on_signal(int) {
     g_stop = 1;
 }
 
-#ifdef __QNXNTO__
-struct VlmIpcMsg {
-    std::uint64_t frame_id;
-    std::uint32_t width;
-    std::uint32_t height;
-    std::uint32_t channels;
-    std::uint32_t pixel_bytes;
-    char prompt[128];
-    std::uint8_t pixels[64 * 64 * 3]; // Fixed inline preview frame up to 64x64 RGB
-};
+// IPC protocol structs live in vlm_ipc.h
 
-struct VlmIpcReply {
-    std::uint64_t frame_id;
-    std::uint8_t ok;
-    std::uint8_t reserved[3];
-    float confidence;
-    double latency_ms;
-    char caption[512];
-};
-#endif
+void fill_reply_from_result(const vlm::VlmResult& res, vlm::VlmIpcReply& reply) {
+    reply.version = vlm::kVlmIpcVersion;
+    reply.frame_id = res.frame_id;
+    reply.ok = res.ok ? 1 : 0;
+    reply.has_adas_triage = res.has_adas_triage ? 1 : 0;
+    reply.adas_triage_ok = res.adas_triage_ok ? 1 : 0;
+    reply.pedestrian_hazard = res.pedestrian_hazard ? 1 : 0;
+    reply.confidence = res.confidence;
+    reply.brake_urgency = res.brake_urgency;
+    reply.latency_ms = res.latency_ms;
+    std::strncpy(reply.lane_action, res.lane_action.c_str(), sizeof(reply.lane_action) - 1);
+    std::strncpy(reply.caption, res.caption.c_str(), sizeof(reply.caption) - 1);
+}
 
 vlm::Frame make_synthetic_frame(std::uint64_t id, std::uint32_t w, std::uint32_t h, std::uint8_t base_val) {
     vlm::Frame f;
@@ -239,7 +240,7 @@ int main(int argc, char* argv[]) {
               << " -> llama-server=" << server_endpoint << "\n";
     union {
         struct _pulse pulse;
-        VlmIpcMsg msg;
+        vlm::VlmIpcMsg msg;
     } buf{};
 
     while (!g_stop) {
@@ -258,13 +259,20 @@ int main(int argc, char* argv[]) {
             continue;
         }
 
-        VlmIpcReply reply{};
+        vlm::VlmIpcReply reply{};
+        reply.version = vlm::kVlmIpcVersion;
         reply.frame_id = buf.msg.frame_id;
         struct _client_info cinfo{};
         if (ConnectClientInfo(msg_info.scoid, &cinfo, 0) != 0 || cinfo.pid <= 0 ||
             (cinfo.cred.euid != ::geteuid() && cinfo.cred.euid != 0)) {
             reply.ok = 0;
             std::strncpy(reply.caption, "CLIENT_IDENTITY_UNVERIFIED", sizeof(reply.caption) - 1);
+            (void)MsgReply(rcvid, EOK, &reply, sizeof(reply));
+            continue;
+        }
+        if (buf.msg.version != vlm::kVlmIpcVersion) {
+            reply.ok = 0;
+            std::strncpy(reply.caption, "INVALID_IPC_VERSION", sizeof(reply.caption) - 1);
             (void)MsgReply(rcvid, EOK, &reply, sizeof(reply));
             continue;
         }
@@ -285,14 +293,102 @@ int main(int argc, char* argv[]) {
         const std::string prompt = buf.msg.prompt[0] ? std::string(buf.msg.prompt) : "Describe scene:";
 
         const vlm::VlmResult res = pipeline.process_frame(frame, prompt);
-        reply.ok = res.ok ? 1 : 0;
-        reply.confidence = res.confidence;
-        reply.latency_ms = res.latency_ms;
-        std::strncpy(reply.caption, res.caption.c_str(), sizeof(reply.caption) - 1);
+        fill_reply_from_result(res, reply);
         (void)MsgReply(rcvid, EOK, &reply, sizeof(reply));
     }
 
     (void)name_detach(attach, 0);
+    std::cout << "[vlm_server] Shutdown complete.\n";
+    return 0;
+#elif defined(__unix__)
+    (void)rt_prio;
+    (void)cpu_mask;
+    const std::string sock_path = vlm::host_ipc_socket_path(channel_name);
+    (void)::unlink(sock_path.c_str());
+
+    const int srv = ::socket(AF_UNIX, SOCK_STREAM, 0);
+    if (srv < 0) {
+        std::cerr << "[vlm_server] AF_UNIX socket() failed: " << std::strerror(errno) << "\n";
+        return 1;
+    }
+    struct sockaddr_un addr{};
+    addr.sun_family = AF_UNIX;
+    if (sock_path.size() >= sizeof(addr.sun_path)) {
+        ::close(srv);
+        return 1;
+    }
+    std::strncpy(addr.sun_path, sock_path.c_str(), sizeof(addr.sun_path) - 1);
+    if (::bind(srv, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)) != 0 ||
+        ::listen(srv, 16) != 0) {
+        std::cerr << "[vlm_server] bind/listen(" << sock_path << ") failed: " << std::strerror(errno) << "\n";
+        ::close(srv);
+        return 1;
+    }
+
+    struct sigaction sa{};
+    sa.sa_handler = on_signal;
+    sigemptyset(&sa.sa_mask);
+    (void)::sigaction(SIGINT, &sa, nullptr);
+    (void)::sigaction(SIGTERM, &sa, nullptr);
+
+    std::cout << "[vlm_server] Host AF_UNIX IPC listening on " << sock_path
+              << " -> llama-server=" << server_endpoint << "\n";
+
+    while (!g_stop) {
+        struct pollfd pfd{srv, POLLIN, 0};
+        const int prc = ::poll(&pfd, 1, 200);
+        if (prc <= 0) continue;
+
+        const int cli = ::accept(srv, nullptr, nullptr);
+        if (cli < 0) continue;
+
+        vlm::VlmIpcMsg req{};
+        std::uint8_t* rptr = reinterpret_cast<std::uint8_t*>(&req);
+        std::size_t rem = sizeof(req);
+        bool read_ok = true;
+        while (rem > 0) {
+            const ssize_t n = ::recv(cli, rptr, rem, 0);
+            if (n <= 0) { read_ok = false; break; }
+            rptr += n;
+            rem -= static_cast<std::size_t>(n);
+        }
+
+        if (read_ok) {
+            vlm::VlmIpcReply reply{};
+            reply.version = vlm::kVlmIpcVersion;
+            reply.frame_id = req.frame_id;
+            if (req.version != vlm::kVlmIpcVersion) {
+                reply.ok = 0;
+                std::strncpy(reply.caption, "INVALID_IPC_VERSION", sizeof(reply.caption) - 1);
+            } else if (req.pixel_bytes > sizeof(req.pixels)) {
+                reply.ok = 0;
+                std::strncpy(reply.caption, "PIXEL_PAYLOAD_TOO_LARGE", sizeof(reply.caption) - 1);
+            } else {
+                vlm::Frame frame;
+                frame.frame_id = req.frame_id;
+                frame.width = req.width;
+                frame.height = req.height;
+                frame.channels = req.channels;
+                frame.pixels.assign(req.pixels, req.pixels + req.pixel_bytes);
+                req.prompt[sizeof(req.prompt) - 1] = '\0';
+                const std::string prompt = req.prompt[0] ? std::string(req.prompt) : "Describe scene:";
+                const vlm::VlmResult res = pipeline.process_frame(frame, prompt);
+                fill_reply_from_result(res, reply);
+            }
+            const std::uint8_t* wptr = reinterpret_cast<const std::uint8_t*>(&reply);
+            std::size_t wrem = sizeof(reply);
+            while (wrem > 0) {
+                const ssize_t n = ::send(cli, wptr, wrem, 0);
+                if (n <= 0) break;
+                wptr += n;
+                wrem -= static_cast<std::size_t>(n);
+            }
+        }
+        ::close(cli);
+    }
+
+    ::close(srv);
+    (void)::unlink(sock_path.c_str());
     std::cout << "[vlm_server] Shutdown complete.\n";
     return 0;
 #else

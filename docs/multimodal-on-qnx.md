@@ -1,7 +1,4 @@
-# Multimodal VLM Inference on QNX 8.0 (`llama-multimodal`)
-
-> `"QNX"` is a descriptive term only. Not affiliated with BlackBerry Limited or QNX Software Systems.
-> `QEMU timing is relative only — not hardware-grade`.
+# Multimodal VLM Inference on QNX 8.0 (`qnx-vlm-pipeline`)
 
 ## 1. Start Official QNX `llama-server --mmproj`
 ```sh
@@ -23,3 +20,12 @@ Then on target:
 ```sh
 /tmp/bench_vlm --server http://127.0.0.1:8080 --frames 3
 ```
+
+## 3. SDK & IPC Integration
+- Link `qnx_vlm_pipeline::vlm_core` via `find_package(qnx_vlm_pipeline)` or connect to `vlm_server` via `vlm_ipc.h`.
+- See [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) and [codelab.md](codelab.md) for full examples including `entry-03` `--decision-endpoint` ADAS triage.
+
+---
+
+> **Trademark Notice:** `"QNX"` is a descriptive term only. This project is not affiliated with, sponsored by, or endorsed by BlackBerry Limited or QNX Software Systems.  
+> **Timing Caveat:** All QNX QEMU timing measurements are **Grade C — QEMU Emulated** (`TIMING_CAVEAT: QEMU timing is relative only`).

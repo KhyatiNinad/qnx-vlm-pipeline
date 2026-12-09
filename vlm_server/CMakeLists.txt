@@ -10,7 +10,14 @@ add_library(vlm_core STATIC
     frame_queue.cpp
     vlm_pipeline.cpp
 )
-target_include_directories(vlm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+add_library(qnx_vlm_pipeline::vlm_core ALIAS vlm_core)
+set_target_properties(vlm_core PROPERTIES EXPORT_NAME vlm_core)
+
+target_include_directories(vlm_core PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/qnx_vlm_pipeline>
+)
 target_link_libraries(vlm_core PUBLIC Threads::Threads)
 if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
     target_compile_definitions(vlm_core PUBLIC _QNX_SOURCE)
