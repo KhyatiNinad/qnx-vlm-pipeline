@@ -6,202 +6,290 @@
 <title>QNX OS 8.0 · ADAS Vision Copilot (VLM + Decision)</title>
 <style>
   :root {
-    --bg-mesh: radial-gradient(circle at 12% 18%, rgba(56,189,248,0.22), transparent 42%),
-               radial-gradient(circle at 88% 82%, rgba(16,185,129,0.20), transparent 44%),
-               linear-gradient(135deg, #f8fafc 0%, #eff6ff 52%, #ecfdf5 100%);
-    --hud-bg: rgba(255, 255, 255, 0.86);
-    --hud-border: rgba(16, 185, 129, 0.55);
-    --hud-glow: 0 12px 36px rgba(2, 132, 199, 0.12), 0 0 0 1px rgba(16, 185, 129, 0.35), 0 0 22px rgba(16, 185, 129, 0.14);
-    --text-main: #0f172a;
-    --text-sub: #475569;
+    --bg-deep: #040812;
+    --glass-dark: rgba(15, 23, 42, 0.68);
+    --glass-card: rgba(15, 23, 42, 0.76);
+    --glass-border: rgba(148, 163, 184, 0.18);
+    --emerald: #10b981;
+    --emerald-glow: rgba(16, 185, 129, 0.35);
+    --sky: #38bdf8;
+    --sky-glow: rgba(56, 189, 248, 0.28);
+    --indigo: #818cf8;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
     --text-muted: #64748b;
-    --sky: #0284c7;
-    --emerald: #059669;
-    --emerald-bright: #10b981;
-    --indigo: #4f46e5;
-    --amber: #d97706;
-    --rose: #be123c;
     --mono: 'Cascadia Mono', 'Consolas', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: var(--bg-mesh);
+    background: var(--bg-deep);
     color: var(--text-main);
     min-height: 100vh;
     padding: 12px 14px;
+    position: relative;
     overflow-x: hidden;
   }
 
-  /* Futuristic Top Bar */
+  /* Futuristic Tactical Grid + Ambient Glowing Orbs */
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background-image:
+      radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(4, 8, 18, 0.2) 0%, rgba(4, 8, 18, 0.85) 100%);
+    background-size: 28px 28px, 100% 100%;
+  }
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(85px); z-index: -1; pointer-events: none;
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 420px; height: 420px; top: -110px; left: -90px; background: rgba(14, 165, 233, 0.24); }
+  .orb-2 { width: 440px; height: 440px; bottom: -120px; right: -80px; background: rgba(16, 185, 129, 0.22); animation-delay: -5s; }
+  .orb-3 { width: 320px; height: 320px; top: 38%; left: 46%; background: rgba(99, 102, 241, 0.16); animation-delay: -9s; }
+  @keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(24px, -18px) scale(1.08); }
+  }
+
+  /* Top Command Bar */
   .topbar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 10px; padding: 10px 16px; margin-bottom: 12px;
-    background: var(--hud-bg); backdrop-filter: blur(14px);
-    border: 1px solid #cbd5e1; border-radius: 14px;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    background: var(--glass-dark);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 11px; }
   .brand-badge {
-    width: 32px; height: 32px; border-radius: 9px;
+    width: 34px; height: 34px; border-radius: 10px;
     background: linear-gradient(135deg, #0284c7, #10b981);
-    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
   }
-  .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
-  .brand p { font-size: 11px; color: var(--text-sub); }
-  .status-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; color: #f8fafc; }
+  .brand p { font-size: 11px; color: var(--text-sub); margin-top: 1px; }
+  .brand code { color: #7dd3fc; font-family: var(--mono); }
+  .status-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
   .pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
-    border: 1px solid #cbd5e1; background: #fff;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25); color: #e2e8f0;
   }
-  .pill.ok { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
-  .pill.warn { background: #fef3c7; border-color: #fde68a; color: #92400e; }
-  .pill.err { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.ok { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; box-shadow: 0 0 12px rgba(16, 185, 129, 0.18); }
+  .pill.warn { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+  .pill.err { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.5); color: #fda4af; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
 
-  /* Main Cockpit Grid */
+  /* Cockpit Layout */
   .cockpit { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 14px; align-items: start; }
   @media (max-width: 920px) { .cockpit { grid-template-columns: 1fr; } }
 
-  /* Left: Dashcam Viewport with Futuristic HUD Brackets */
+  /* Left: Dashcam HUD Card */
   .viewport-card {
-    background: var(--hud-bg); backdrop-filter: blur(14px);
-    border: 1px solid #cbd5e1; border-radius: 16px; padding: 12px;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    background: var(--glass-dark);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-radius: 16px; padding: 12px;
     display: flex; flex-direction: column; gap: 9px;
   }
-  .presets { display: flex; flex-wrap: wrap; gap: 5px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
   button {
-    cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+    cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.72);
+    color: #e2e8f0;
     padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600;
-    transition: all 0.15s ease;
+    transition: all 0.18s ease;
   }
-  button:hover { border-color: var(--sky); background: #f0f9ff; }
-  button.active { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border-color: transparent; }
-  button.stream { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: transparent; padding: 7px 12px; }
-  button.stream.running { background: linear-gradient(135deg, #d97706, #f59e0b); }
-  button.danger { background: #ffe4e6; color: var(--rose); border-color: #fecdd3; }
-  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  button:hover { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); color: #fff; }
+  button.active {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(14, 165, 233, 0.85));
+    color: #fff; border-color: rgba(125, 211, 252, 0.6);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  }
+  button.stream {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #fff; border-color: rgba(110, 231, 183, 0.55); padding: 7px 13px;
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.32);
+  }
+  button.stream.running {
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    border-color: rgba(253, 230, 138, 0.6);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+  }
+  button.danger {
+    background: rgba(190, 18, 60, 0.22); color: #fda4af;
+    border-color: rgba(251, 113, 133, 0.45);
+  }
+  button.danger:hover { background: rgba(190, 18, 60, 0.4); color: #fff; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .stage {
     position: relative; border-radius: 12px; overflow: hidden;
-    background: #0f172a; border: 1.5px solid rgba(2, 132, 199, 0.45);
-    box-shadow: inset 0 0 24px rgba(2, 132, 199, 0.18);
+    background: #020617;
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.14), inset 0 0 30px rgba(2, 132, 199, 0.2);
   }
   canvas { display: block; width: 100%; height: auto; }
   video { display: none; width: 100%; max-height: 245px; object-fit: cover; background: #000; }
 
+  /* Animated Vision Scanline when Streaming */
+  .scanline {
+    display: none; position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.9), rgba(56, 189, 248, 0.9), transparent);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.85);
+    pointer-events: none;
+    animation: scan 2.8s linear infinite;
+  }
+  .scanline.on { display: block; }
+  @keyframes scan {
+    0% { top: 0%; opacity: 0.2; }
+    50% { opacity: 0.95; }
+    100% { top: 100%; opacity: 0.2; }
+  }
+
   /* Corner Reticles */
-  .reticle { position: absolute; width: 18px; height: 18px; border-color: #38bdf8; border-style: solid; pointer-events: none; opacity: 0.85; }
-  .r-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
-  .r-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
-  .r-bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
-  .r-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+  .reticle { position: absolute; width: 20px; height: 20px; border-color: #38bdf8; border-style: solid; pointer-events: none; filter: drop-shadow(0 0 5px #38bdf8); }
+  .r-tl { top: 9px; left: 9px; border-width: 2px 0 0 2px; }
+  .r-tr { top: 9px; right: 9px; border-width: 2px 2px 0 0; }
+  .r-bl { bottom: 9px; left: 9px; border-width: 0 0 2px 2px; }
+  .r-br { bottom: 9px; right: 9px; border-width: 0 2px 2px 0; }
 
   .hud-top {
-    position: absolute; top: 10px; left: 32px; right: 32px;
+    position: absolute; top: 11px; left: 34px; right: 34px;
     display: flex; justify-content: space-between; pointer-events: none;
   }
   .hud-chip {
-    background: rgba(15, 23, 42, 0.76); backdrop-filter: blur(6px);
-    color: #e0f2fe; font-family: var(--mono); font-size: 10px;
-    padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.4);
+    background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px);
+    color: #bae6fd; font-family: var(--mono); font-size: 10px;
+    padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.45);
   }
-  .hud-chip.live { border-color: rgba(16, 185, 129, 0.65); color: #a7f3d0; }
+  .hud-chip.live { border-color: rgba(16, 185, 129, 0.7); color: #6ee7b7; box-shadow: 0 0 10px rgba(16, 185, 129, 0.25); }
 
   .attr-box {
-    display: none; padding: 6px 10px; border-radius: 8px;
-    background: #eff6ff; border: 1px solid #bfdbfe; font-size: 10.5px; color: #1e3a8a;
+    display: none; padding: 7px 10px; border-radius: 8px;
+    background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 10.5px; color: #bae6fd;
   }
   .queue-bar {
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-    padding: 6px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;
-    font-family: var(--mono); font-size: 10.5px; color: var(--text-sub);
+    padding: 7px 10px; border-radius: 8px;
+    background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(148, 163, 184, 0.16);
+    font-family: var(--mono); font-size: 10.5px; color: #cbd5e1;
   }
 
-  /* Timeline below video */
+  /* Timeline */
   .timeline-box {
-    background: rgba(248, 250, 252, 0.88); border: 1px solid #e2e8f0;
+    background: rgba(2, 6, 23, 0.52); border: 1px solid rgba(148, 163, 184, 0.16);
     border-radius: 10px; padding: 9px;
   }
-  .label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
+  .label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-sub); letter-spacing: 0.6px; }
   .timeline { max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
   .event-row {
-    display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center;
-    padding: 6px; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0;
+    display: grid; grid-template-columns: 64px 1fr; gap: 9px; align-items: center;
+    padding: 6px; border-radius: 8px;
+    background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.16);
   }
-  .event-row img { width: 64px; height: 38px; object-fit: cover; border-radius: 5px; border: 1px solid #cbd5e1; }
-  .event-meta { font-family: var(--mono); font-size: 10px; color: var(--text-muted); }
-  .event-cap { font-size: 11px; font-weight: 600; color: #0f172a; margin-top: 2px; line-height: 1.3; }
+  .event-row img { width: 64px; height: 38px; object-fit: cover; border-radius: 5px; border: 1px solid rgba(56, 189, 248, 0.4); }
+  .event-meta { font-family: var(--mono); font-size: 10px; color: #7dd3fc; }
+  .event-cap { font-size: 11px; font-weight: 500; color: #f1f5f9; margin-top: 2px; line-height: 1.3; }
 
-  /* Right: Project G-Assist Inspired Floating ADAS Copilot Window */
+  /* Right: Project G-Assist Inspired Glowing Dark Glass Window */
   .gassist-window {
-    background: rgba(255, 255, 255, 0.90);
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border: 1.5px solid var(--hud-border);
+    background: rgba(15, 23, 42, 0.74);
+    backdrop-filter: blur(24px) saturate(170%);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    border: 1.5px solid rgba(16, 185, 129, 0.72);
     border-radius: 14px;
-    box-shadow: var(--hud-glow);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65),
+                0 0 28px rgba(16, 185, 129, 0.24),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
     overflow: hidden;
     display: flex; flex-direction: column;
   }
   .gassist-titlebar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 9px 13px;
-    background: linear-gradient(90deg, rgba(16,185,129,0.14), rgba(2,132,199,0.10));
-    border-bottom: 1px solid rgba(16,185,129,0.28);
+    padding: 10px 14px;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(14, 165, 233, 0.10));
+    border-bottom: 1px solid rgba(16, 185, 129, 0.32);
   }
   .gassist-title {
-    display: flex; align-items: center; gap: 7px;
-    font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.6px; color: #065f46;
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: #6ee7b7;
   }
-  .gassist-dot { width: 8px; height: 8px; border-radius: 2px; background: #10b981; box-shadow: 0 0 8px #10b981; }
-  .gassist-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .gassist-dot { width: 9px; height: 9px; border-radius: 2px; background: #10b981; box-shadow: 0 0 10px #10b981; }
+  .win-ctrls { display: flex; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--text-sub); align-items: center; }
+
+  .gassist-body { padding: 13px; display: flex; flex-direction: column; gap: 11px; }
 
   /* Quick-Ask Query Chips */
   .qchips { display: flex; flex-wrap: wrap; gap: 5px; }
   .qchip {
-    font-size: 10.5px; padding: 4px 8px; border-radius: 999px;
-    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+    font-size: 10.5px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #a7f3d0;
   }
-  .qchip:hover { background: #d1fae5; border-color: #10b981; }
+  .qchip:hover { background: rgba(16, 185, 129, 0.26); border-color: #10b981; color: #fff; }
 
-  /* Conversational Bubbles (G-Assist Style) */
+  /* Translucent G-Assist Chat Bubbles */
   .chat-bubble-user {
     align-self: flex-end; max-width: 92%;
-    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
-    padding: 9px 11px; font-size: 12px; color: #0f172a; line-height: 1.4;
-    display: flex; gap: 8px; align-items: flex-start;
+    background: rgba(30, 41, 59, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 10px; padding: 9px 12px;
+    font-size: 12px; color: #e2e8f0; line-height: 1.45;
   }
   .chat-bubble-ai {
     align-self: flex-start; width: 100%;
-    background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid #10b981;
-    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #0f172a; line-height: 1.45;
+    background: rgba(2, 6, 23, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-left: 3px solid #10b981;
+    border-radius: 10px; padding: 11px 12px;
+    font-size: 12.5px; color: #f8fafc; line-height: 1.5;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
-  .chat-bubble-ai.hazard { background: #fff1f2; border-color: #fda4af; border-left-color: #be123c; }
-  .ai-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-family: var(--mono); font-size: 10px; color: var(--text-muted); }
+  .chat-bubble-ai.hazard {
+    background: rgba(127, 29, 29, 0.25);
+    border-color: rgba(251, 113, 133, 0.45);
+    border-left-color: #fb7185;
+  }
+  .ai-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-family: var(--mono); font-size: 10px; color: #6ee7b7; }
 
-  /* Typed ADAS Triage Strip */
-  .triage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .metric { padding: 7px 8px; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; }
-  .metric .val { font-family: var(--mono); font-size: 12px; font-weight: 700; margin-top: 2px; }
-  .bar-track { height: 5px; border-radius: 999px; background: #e2e8f0; margin-top: 4px; overflow: hidden; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #10b981); transition: width 0.25s ease; }
+  /* Typed ADAS Triage Gauges */
+  .triage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .metric {
+    padding: 8px; border-radius: 8px;
+    background: rgba(2, 6, 23, 0.62); border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .metric .val { font-family: var(--mono); font-size: 12px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
+  .bar-track { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); margin-top: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.25s ease; box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
 
   /* G-Assist Bottom Query Input */
   .query-bar {
-    display: flex; gap: 6px; padding: 9px 12px;
-    background: #f8fafc; border-top: 1px solid #e2e8f0;
+    display: flex; gap: 7px; padding: 10px 12px;
+    background: rgba(2, 6, 23, 0.72); border-top: 1px solid rgba(16, 185, 129, 0.25);
   }
   .query-bar input {
-    flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
-    font-size: 12px; background: #fff; color: #0f172a;
+    flex: 1; padding: 8px 11px; border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    font-size: 12px; background: rgba(15, 23, 42, 0.85); color: #f8fafc;
   }
+  .query-bar input::placeholder { color: #64748b; }
   .send-btn {
     background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none;
-    padding: 7px 13px; border-radius: 8px; font-weight: 700;
+    padding: 8px 14px; border-radius: 8px; font-weight: 700;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
   }
 
   footer {
@@ -211,6 +299,10 @@
 </style>
 </head>
 <body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
   <header class="topbar">
     <div class="brand">
       <div class="brand-badge">Q</div>
@@ -227,7 +319,7 @@
   </header>
 
   <main class="cockpit">
-    <!-- Left: Dashcam Viewport + Telemetry + Event Timeline -->
+    <!-- Left: Dashcam HUD Viewport + Telemetry + Event Timeline -->
     <section class="viewport-card">
       <div class="presets" id="presets-bar">
         <button class="active" id="btn-story">▶ 3-Act ADAS Storyline</button>
@@ -239,6 +331,7 @@
       <div class="stage">
         <canvas id="cam" width="320" height="180"></canvas>
         <video id="vid" controls muted loop playsinline></video>
+        <div id="scanline" class="scanline"></div>
         <div class="reticle r-tl"></div><div class="reticle r-tr"></div>
         <div class="reticle r-bl"></div><div class="reticle r-br"></div>
         <div class="hud-top">
@@ -253,7 +346,7 @@
         <span>CAM: 30 fps</span>
         <span id="q-sampled">Sampled: 0</span>
         <span id="q-dropped">FrameQueue Dropped (stale): 0</span>
-        <label style="cursor:pointer; color:var(--sky); font-weight:600;">
+        <label style="cursor:pointer; color:#38bdf8; font-weight:600;">
           + Load File <input type="file" id="file-input" accept="image/*,video/*" style="display:none;" />
         </label>
       </div>
@@ -272,16 +365,19 @@
       </div>
     </section>
 
-    <!-- Right: Project G-Assist Inspired Floating ADAS Copilot -->
+    <!-- Right: Project G-Assist Inspired Glowing Dark Glass Copilot -->
     <aside class="gassist-window">
       <div class="gassist-titlebar">
         <div class="gassist-title"><span class="gassist-dot"></span> QNX ADAS VLM-ASSIST</div>
-        <span class="pill warn" id="latency-tag" style="padding:2px 8px; font-size:10px;">Ready</span>
+        <div class="win-ctrls">
+          <span class="pill warn" id="latency-tag" style="padding:2px 8px; font-size:10px;">Ready</span>
+          <span>— □ ×</span>
+        </div>
       </div>
 
       <div class="gassist-body">
         <div>
-          <div class="label" style="margin-bottom:5px;">Quick-Ask ADAS Prompts</div>
+          <div class="label" style="margin-bottom:6px;">Quick-Ask ADAS Prompts</div>
           <div class="qchips">
             <button class="qchip" data-q="Analyze this dashcam frame for ADAS: (1) Context (road type, lighting), (2) Objects detected (vehicles, pedestrians, signs), (3) Immediate hazard status. Be concise (2 sentences max).">Full ADAS Triage</button>
             <button class="qchip" data-q="Describe the driving context: road type, weather/lighting, and visibility ahead in one sentence.">Context Seen</button>
@@ -303,7 +399,7 @@
         </div>
 
         <div>
-          <div class="label" style="margin-bottom:5px;">Typed ADAS Decision (`ladecided /v1/systemone` · `laya-latest`)</div>
+          <div class="label" style="margin-bottom:6px;">Typed ADAS Decision (ladecided /v1/systemone · laya-latest)</div>
           <div class="triage-grid">
             <div class="metric">
               <div class="label">pedestrian_hazard</div>
@@ -349,6 +445,7 @@ const streamBtn = document.getElementById('stream-btn');
 const failBtn = document.getElementById('fail-btn');
 const attrBox = document.getElementById('attr-box');
 const hudTime = document.getElementById('hud-time');
+const scanline = document.getElementById('scanline');
 
 let mode = 'story';
 let simTime = 0;
@@ -362,25 +459,25 @@ let inFlight = false;
 function drawAnimatedScene(tSec) {
   const act = mode === 'story' ? (tSec % 18) : (mode === 'leading' ? 2 : mode === 'crosswalk' ? 9 : 15);
   const pulse = (Math.sin(tSec * 4) + 1) * 0.5;
-  ctx.fillStyle = '#bae6fd'; ctx.fillRect(0, 0, 320, 78);
-  ctx.fillStyle = '#334155'; ctx.fillRect(0, 78, 320, 102);
+  ctx.fillStyle = '#0c4a6e'; ctx.fillRect(0, 0, 320, 78);
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 78, 320, 102);
   const dashOffset = (tSec * 40) % 28;
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#e2e8f0';
   for (let y = 78 + dashOffset; y < 180; y += 28) ctx.fillRect(157, y, 5, 13);
 
   if (act < 6) {
     const sway = Math.sin(tSec * 1.5) * 6;
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(268, 16, 20, 42);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(268, 16, 20, 42);
     ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(278, 47, 5.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#dc2626'; ctx.fillRect(112 + sway, 94, 84, 34);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(112 + sway, 94, 84, 34);
     ctx.fillStyle = '#b91c1c'; ctx.fillRect(126 + sway, 76, 56, 20);
     ctx.fillStyle = '#bae6fd'; ctx.fillRect(131 + sway, 79, 46, 13);
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#020617';
     ctx.beginPath(); ctx.arc(128 + sway, 130, 8.5, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(180 + sway, 130, 8.5, 0, Math.PI * 2); ctx.fill();
   } else if (act < 12) {
     for (let x = 28; x < 292; x += 42) { ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, 114, 24, 46); }
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(268, 16, 20, 42);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(268, 16, 20, 42);
     ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(278, 27, 5.5 + pulse * 1.2, 0, Math.PI * 2); ctx.fill();
     const walkX = 120 + ((act - 6) / 6) * 70;
     ctx.fillStyle = '#f59e0b'; ctx.fillRect(walkX, 86, 18, 34);
@@ -389,7 +486,7 @@ function drawAnimatedScene(tSec) {
     ctx.fillRect(walkX + 1, 120, 7, 22); ctx.fillRect(walkX + 10, 120, 7, 22);
   } else {
     [96, 156, 216].forEach((cx) => {
-      ctx.fillStyle = '#ea580c';
+      ctx.fillStyle = '#f97316';
       ctx.beginPath(); ctx.moveTo(cx, 92); ctx.lineTo(cx - 14, 142); ctx.lineTo(cx + 14, 142); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - 7, 114, 14, 7);
     });
@@ -607,12 +704,16 @@ async function analyzeOnce(simulateOffline = false) {
 streamBtn.addEventListener('click', () => {
   streaming = !streaming;
   streamBtn.classList.toggle('running', streaming);
+  scanline.classList.toggle('on', streaming);
   streamBtn.textContent = streaming ? '■ Stop Live Stream' : '▶ Start Live Stream Analysis';
   if (streaming) analyzeOnce(false);
 });
 runBtn.addEventListener('click', () => analyzeOnce(false));
 sendBtn.addEventListener('click', () => analyzeOnce(false));
-failBtn.addEventListener('click', () => { streaming = false; streamBtn.classList.remove('running'); streamBtn.textContent = '▶ Start Live Stream Analysis'; analyzeOnce(true); });
+failBtn.addEventListener('click', () => {
+  streaming = false; streamBtn.classList.remove('running'); scanline.classList.remove('on');
+  streamBtn.textContent = '▶ Start Live Stream Analysis'; analyzeOnce(true);
+});
 
 async function refreshHealth() {
   const vlmEl = document.getElementById('vlm-status');
