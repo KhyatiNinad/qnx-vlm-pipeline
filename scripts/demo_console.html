@@ -3,329 +3,308 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>QNX OS 8.0 · ADAS Vision Copilot (VLM + Decision)</title>
+<title>QNX OS 8.0 · ADAS Vision HUD</title>
 <style>
   :root {
-    --bg-deep: #040812;
-    --glass-dark: rgba(15, 23, 42, 0.68);
-    --glass-card: rgba(15, 23, 42, 0.76);
-    --glass-border: rgba(148, 163, 184, 0.18);
+    --bg: #020714;
+    --panel: rgba(6, 18, 42, 0.72);
+    --panel-inner: rgba(4, 12, 30, 0.82);
+    --cyan: #00e5ff;
+    --cyan-dim: rgba(0, 229, 255, 0.32);
+    --blue: #2563eb;
     --emerald: #10b981;
-    --emerald-glow: rgba(16, 185, 129, 0.35);
-    --sky: #38bdf8;
-    --sky-glow: rgba(56, 189, 248, 0.28);
-    --indigo: #818cf8;
     --amber: #fbbf24;
     --rose: #fb7185;
-    --text-main: #f8fafc;
-    --text-sub: #94a3b8;
-    --text-muted: #64748b;
+    --text: #e0f2fe;
+    --sub: #7dd3fc;
+    --muted: #64748b;
     --mono: 'Cascadia Mono', 'Consolas', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: var(--bg-deep);
-    color: var(--text-main);
+    font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #071b3d 0%, #020714 68%);
+    color: var(--text);
     min-height: 100vh;
     padding: 12px 14px;
     position: relative;
     overflow-x: hidden;
   }
 
-  /* Futuristic Tactical Grid + Ambient Glowing Orbs */
+  /* Sci-Fi Perspective Hex/Dot Floor + Outer HUD Frame */
   body::before {
     content: "";
     position: fixed; inset: 0; z-index: -2; pointer-events: none;
     background-image:
-      radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
-      linear-gradient(180deg, rgba(4, 8, 18, 0.2) 0%, rgba(4, 8, 18, 0.85) 100%);
-    background-size: 28px 28px, 100% 100%;
+      radial-gradient(rgba(0, 229, 255, 0.14) 1px, transparent 1px),
+      linear-gradient(180deg, transparent 58%, rgba(0, 229, 255, 0.06) 100%);
+    background-size: 24px 24px, 100% 100%;
   }
-  .orb {
-    position: fixed; border-radius: 50%; filter: blur(85px); z-index: -1; pointer-events: none;
-    animation: drift 16s ease-in-out infinite alternate;
-  }
-  .orb-1 { width: 420px; height: 420px; top: -110px; left: -90px; background: rgba(14, 165, 233, 0.24); }
-  .orb-2 { width: 440px; height: 440px; bottom: -120px; right: -80px; background: rgba(16, 185, 129, 0.22); animation-delay: -5s; }
-  .orb-3 { width: 320px; height: 320px; top: 38%; left: 46%; background: rgba(99, 102, 241, 0.16); animation-delay: -9s; }
-  @keyframes drift {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(24px, -18px) scale(1.08); }
+  .outer-frame {
+    position: fixed; inset: 6px; z-index: -1; pointer-events: none;
+    border: 1px solid rgba(0, 229, 255, 0.18);
+    clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px));
   }
 
   /* Top Command Bar */
   .topbar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 10px 16px; margin-bottom: 12px;
-    background: var(--glass-dark);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 18px; margin-bottom: 12px;
+    background: var(--panel);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--cyan-dim);
+    clip-path: polygon(0 10px, 10px 0, 260px 0, 274px 10px, calc(100% - 10px) 10px, 100% 20px, 100% 100%, 0 100%);
+    box-shadow: 0 0 28px rgba(0, 229, 255, 0.12), inset 0 1px 0 rgba(0, 229, 255, 0.25);
   }
-  .brand { display: flex; align-items: center; gap: 11px; }
-  .brand-badge {
-    width: 34px; height: 34px; border-radius: 10px;
-    background: linear-gradient(135deg, #0284c7, #10b981);
-    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .ai-badge {
+    padding: 4px 9px; border-radius: 6px;
+    border: 1.5px solid var(--cyan);
+    color: var(--cyan); font-family: var(--mono); font-weight: 800; font-size: 13px;
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.45), inset 0 0 8px rgba(0, 229, 255, 0.2);
   }
-  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; color: #f8fafc; }
-  .brand p { font-size: 11px; color: var(--text-sub); margin-top: 1px; }
-  .brand code { color: #7dd3fc; font-family: var(--mono); }
+  .brand h1 { font-size: 15.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #f0f9ff; }
+  .brand p { font-size: 10.5px; color: var(--sub); font-family: var(--mono); }
   .status-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
-    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25); color: #e2e8f0;
+    padding: 4px 10px; border-radius: 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    background: rgba(2, 12, 32, 0.85); border: 1px solid var(--cyan-dim); color: var(--text);
   }
-  .pill.ok { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; box-shadow: 0 0 12px rgba(16, 185, 129, 0.18); }
-  .pill.warn { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
-  .pill.err { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.5); color: #fda4af; }
+  .pill.ok { border-color: rgba(16, 185, 129, 0.7); color: #6ee7b7; box-shadow: 0 0 12px rgba(16, 185, 129, 0.25); }
+  .pill.warn { border-color: rgba(251, 191, 36, 0.65); color: #fde68a; }
+  .pill.err { border-color: rgba(251, 113, 133, 0.7); color: #fda4af; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
 
-  /* Cockpit Layout */
-  .cockpit { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 14px; align-items: start; }
+  /* Main Sci-Fi Dual-Panel Grid */
+  .cockpit { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 14px; align-items: stretch; }
   @media (max-width: 920px) { .cockpit { grid-template-columns: 1fr; } }
 
-  /* Left: Dashcam HUD Card */
-  .viewport-card {
-    background: var(--glass-dark);
-    backdrop-filter: blur(20px) saturate(150%);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    border-radius: 16px; padding: 12px;
-    display: flex; flex-direction: column; gap: 9px;
+  /* Chamfered Sci-Fi Glass Panel */
+  .hud-panel {
+    position: relative;
+    background: linear-gradient(160deg, rgba(8, 26, 62, 0.76) 0%, rgba(3, 10, 26, 0.86) 100%);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1.5px solid rgba(0, 229, 255, 0.42);
+    border-radius: 14px;
+    padding: 13px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65),
+                0 0 26px rgba(0, 229, 255, 0.14),
+                inset 0 0 24px rgba(0, 229, 255, 0.06);
+    display: flex; flex-direction: column; gap: 10px;
   }
-  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .panel-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 7px; border-bottom: 1px solid rgba(0, 229, 255, 0.22);
+  }
+  .panel-title {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.9px;
+    color: var(--cyan); text-transform: uppercase;
+  }
+  .slashes {
+    letter-spacing: 2px; color: var(--cyan); font-family: var(--mono); font-weight: 800; font-size: 11px; opacity: 0.75;
+  }
+
+  /* Buttons */
+  .presets { display: flex; flex-wrap: wrap; gap: 5px; }
   button {
-    cursor: pointer;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    background: rgba(30, 41, 59, 0.72);
-    color: #e2e8f0;
-    padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600;
-    transition: all 0.18s ease;
+    cursor: pointer; font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    background: rgba(4, 16, 40, 0.8); color: #bae6fd;
+    padding: 6px 10px; border-radius: 5px;
+    transition: all 0.16s ease;
   }
-  button:hover { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); color: #fff; }
+  button:hover { border-color: var(--cyan); background: rgba(0, 229, 255, 0.16); color: #fff; box-shadow: 0 0 12px rgba(0, 229, 255, 0.28); }
   button.active {
-    background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(14, 165, 233, 0.85));
-    color: #fff; border-color: rgba(125, 211, 252, 0.6);
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(37, 99, 235, 0.45));
+    border-color: var(--cyan); color: #fff; box-shadow: 0 0 14px rgba(0, 229, 255, 0.4);
   }
   button.stream {
-    background: linear-gradient(135deg, #059669, #10b981);
-    color: #fff; border-color: rgba(110, 231, 183, 0.55); padding: 7px 13px;
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.32);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(0, 229, 255, 0.28));
+    border-color: #34d399; color: #a7f3d0; padding: 7px 13px;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
   }
   button.stream.running {
-    background: linear-gradient(135deg, #d97706, #f59e0b);
-    border-color: rgba(253, 230, 138, 0.6);
-    box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.28); border-color: var(--amber); color: #fde68a;
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
   }
-  button.danger {
-    background: rgba(190, 18, 60, 0.22); color: #fda4af;
-    border-color: rgba(251, 113, 133, 0.45);
-  }
-  button.danger:hover { background: rgba(190, 18, 60, 0.4); color: #fff; }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.danger { background: rgba(190, 18, 60, 0.24); border-color: rgba(251, 113, 133, 0.6); color: #fda4af; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
 
+  /* Video Viewport + Rotating Concentric Target Ring */
   .stage {
-    position: relative; border-radius: 12px; overflow: hidden;
-    background: #020617;
-    border: 1.5px solid rgba(56, 189, 248, 0.45);
-    box-shadow: 0 0 24px rgba(56, 189, 248, 0.14), inset 0 0 30px rgba(2, 132, 199, 0.2);
+    position: relative; border-radius: 10px; overflow: hidden;
+    background: #01040c; border: 1.5px solid rgba(0, 229, 255, 0.55);
+    box-shadow: 0 0 24px rgba(0, 229, 255, 0.18), inset 0 0 32px rgba(0, 229, 255, 0.15);
   }
   canvas { display: block; width: 100%; height: auto; }
-  video { display: none; width: 100%; max-height: 245px; object-fit: cover; background: #000; }
+  video { display: none; width: 100%; max-height: 240px; object-fit: cover; background: #000; }
 
-  /* Animated Vision Scanline when Streaming */
   .scanline {
     display: none; position: absolute; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.9), rgba(56, 189, 248, 0.9), transparent);
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.85);
-    pointer-events: none;
-    animation: scan 2.8s linear infinite;
+    background: linear-gradient(90deg, transparent, var(--cyan), #fff, var(--cyan), transparent);
+    box-shadow: 0 0 16px var(--cyan);
+    pointer-events: none; animation: scan 2.4s linear infinite;
   }
   .scanline.on { display: block; }
-  @keyframes scan {
-    0% { top: 0%; opacity: 0.2; }
-    50% { opacity: 0.95; }
-    100% { top: 100%; opacity: 0.2; }
-  }
+  @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
 
-  /* Corner Reticles */
-  .reticle { position: absolute; width: 20px; height: 20px; border-color: #38bdf8; border-style: solid; pointer-events: none; filter: drop-shadow(0 0 5px #38bdf8); }
-  .r-tl { top: 9px; left: 9px; border-width: 2px 0 0 2px; }
-  .r-tr { top: 9px; right: 9px; border-width: 2px 2px 0 0; }
-  .r-bl { bottom: 9px; left: 9px; border-width: 0 0 2px 2px; }
-  .r-br { bottom: 9px; right: 9px; border-width: 0 2px 2px 0; }
+  .reticle { position: absolute; width: 22px; height: 22px; border-color: var(--cyan); border-style: solid; pointer-events: none; filter: drop-shadow(0 0 6px var(--cyan)); }
+  .r-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+  .r-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+  .r-bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+  .r-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
 
   .hud-top {
-    position: absolute; top: 11px; left: 34px; right: 34px;
+    position: absolute; top: 10px; left: 34px; right: 34px;
     display: flex; justify-content: space-between; pointer-events: none;
   }
   .hud-chip {
-    background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px);
-    color: #bae6fd; font-family: var(--mono); font-size: 10px;
-    padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(2, 8, 24, 0.78); backdrop-filter: blur(8px);
+    color: var(--cyan); font-family: var(--mono); font-size: 10px; font-weight: 700;
+    padding: 3px 9px; border-radius: 4px; border: 1px solid rgba(0, 229, 255, 0.45);
   }
-  .hud-chip.live { border-color: rgba(16, 185, 129, 0.7); color: #6ee7b7; box-shadow: 0 0 10px rgba(16, 185, 129, 0.25); }
+
+  /* Rotating SVG Reactor Rings */
+  .spin-slow { animation: spinCw 18s linear infinite; transform-origin: center; }
+  .spin-rev { animation: spinCcw 11s linear infinite; transform-origin: center; }
+  .spin-fast { animation: spinCw 3.2s linear infinite; transform-origin: center; }
+  @keyframes spinCw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes spinCcw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
   .attr-box {
-    display: none; padding: 7px 10px; border-radius: 8px;
-    background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.35);
-    font-size: 10.5px; color: #bae6fd;
+    display: none; padding: 6px 10px; border-radius: 6px;
+    background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.35);
+    font-size: 10.5px; color: #bae6fd; font-family: var(--mono);
   }
-  .queue-bar {
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-    padding: 7px 10px; border-radius: 8px;
-    background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(148, 163, 184, 0.16);
-    font-family: var(--mono); font-size: 10.5px; color: #cbd5e1;
+
+  /* Telemetry Strip with Equalizer Bars */
+  .telemetry-strip {
+    display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+    padding: 8px 11px; border-radius: 8px;
+    background: var(--panel-inner); border: 1px solid rgba(0, 229, 255, 0.22);
+    font-family: var(--mono); font-size: 10.5px; color: var(--sub);
   }
+  .eq-bars { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+  .eq-bars span {
+    width: 4px; background: var(--cyan); border-radius: 1px;
+    box-shadow: 0 0 8px var(--cyan);
+    animation: eq 1.1s ease-in-out infinite alternate;
+  }
+  .eq-bars span:nth-child(1) { height: 8px; animation-delay: 0.1s; }
+  .eq-bars span:nth-child(2) { height: 18px; animation-delay: 0.3s; }
+  .eq-bars span:nth-child(3) { height: 12px; animation-delay: 0.5s; }
+  .eq-bars span:nth-child(4) { height: 21px; animation-delay: 0.2s; }
+  .eq-bars span:nth-child(5) { height: 10px; animation-delay: 0.4s; }
+  @keyframes eq { from { transform: scaleY(0.45); opacity: 0.6; } to { transform: scaleY(1); opacity: 1; } }
 
   /* Timeline */
   .timeline-box {
-    background: rgba(2, 6, 23, 0.52); border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 10px; padding: 9px;
+    background: var(--panel-inner); border: 1px solid rgba(0, 229, 255, 0.22);
+    border-radius: 8px; padding: 9px; flex: 1;
   }
-  .label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-sub); letter-spacing: 0.6px; }
-  .timeline { max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .label { font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--cyan); letter-spacing: 0.7px; }
+  .timeline { max-height: 145px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
   .event-row {
     display: grid; grid-template-columns: 64px 1fr; gap: 9px; align-items: center;
-    padding: 6px; border-radius: 8px;
-    background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 6px; border-radius: 6px;
+    background: rgba(8, 24, 56, 0.65); border: 1px solid rgba(0, 229, 255, 0.22);
   }
-  .event-row img { width: 64px; height: 38px; object-fit: cover; border-radius: 5px; border: 1px solid rgba(56, 189, 248, 0.4); }
-  .event-meta { font-family: var(--mono); font-size: 10px; color: #7dd3fc; }
-  .event-cap { font-size: 11px; font-weight: 500; color: #f1f5f9; margin-top: 2px; line-height: 1.3; }
+  .event-row img { width: 64px; height: 38px; object-fit: cover; border-radius: 4px; border: 1px solid var(--cyan); }
+  .event-meta { font-family: var(--mono); font-size: 10px; color: var(--cyan); }
+  .event-cap { font-size: 11px; color: #f0f9ff; margin-top: 2px; line-height: 1.3; }
 
-  /* Right: Project G-Assist Inspired Glowing Dark Glass Window */
-  .gassist-window {
-    background: rgba(15, 23, 42, 0.74);
-    backdrop-filter: blur(24px) saturate(170%);
-    -webkit-backdrop-filter: blur(24px) saturate(170%);
-    border: 1.5px solid rgba(16, 185, 129, 0.72);
-    border-radius: 14px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65),
-                0 0 28px rgba(16, 185, 129, 0.24),
-                inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    overflow: hidden;
-    display: flex; flex-direction: column;
+  /* Right Panel: Neural Core + Radial Gauges + Chat */
+  .core-row {
+    display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center;
+    padding: 8px 10px; border-radius: 10px;
+    background: var(--panel-inner); border: 1px solid rgba(0, 229, 255, 0.24);
   }
-  .gassist-titlebar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px;
-    background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(14, 165, 233, 0.10));
-    border-bottom: 1px solid rgba(16, 185, 129, 0.32);
-  }
-  .gassist-title {
-    display: flex; align-items: center; gap: 8px;
-    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: #6ee7b7;
-  }
-  .gassist-dot { width: 9px; height: 9px; border-radius: 2px; background: #10b981; box-shadow: 0 0 10px #10b981; }
-  .win-ctrls { display: flex; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--text-sub); align-items: center; }
-
-  .gassist-body { padding: 13px; display: flex; flex-direction: column; gap: 11px; }
-
-  /* Quick-Ask Query Chips */
   .qchips { display: flex; flex-wrap: wrap; gap: 5px; }
   .qchip {
-    font-size: 10.5px; padding: 4px 9px; border-radius: 999px;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    color: #a7f3d0;
+    font-size: 10px; padding: 4px 8px; border-radius: 4px;
+    background: rgba(0, 229, 255, 0.10); border: 1px solid rgba(0, 229, 255, 0.35); color: #e0f2fe;
   }
-  .qchip:hover { background: rgba(16, 185, 129, 0.26); border-color: #10b981; color: #fff; }
+  .qchip:hover { background: rgba(0, 229, 255, 0.25); border-color: var(--cyan); }
 
-  /* Translucent G-Assist Chat Bubbles */
   .chat-bubble-user {
-    align-self: flex-end; max-width: 92%;
-    background: rgba(30, 41, 59, 0.82);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    border-radius: 10px; padding: 9px 12px;
-    font-size: 12px; color: #e2e8f0; line-height: 1.45;
+    background: rgba(37, 99, 235, 0.18); border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 8px; padding: 8px 11px; font-size: 11.5px; color: #e0f2fe; line-height: 1.4;
   }
   .chat-bubble-ai {
-    align-self: flex-start; width: 100%;
-    background: rgba(2, 6, 23, 0.65);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    border-left: 3px solid #10b981;
-    border-radius: 10px; padding: 11px 12px;
-    font-size: 12.5px; color: #f8fafc; line-height: 1.5;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background: var(--panel-inner);
+    border: 1px solid rgba(0, 229, 255, 0.32);
+    border-left: 3px solid var(--cyan);
+    border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: #f8fafc; line-height: 1.5;
+    box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.06);
   }
   .chat-bubble-ai.hazard {
-    background: rgba(127, 29, 29, 0.25);
-    border-color: rgba(251, 113, 133, 0.45);
-    border-left-color: #fb7185;
+    background: rgba(127, 29, 29, 0.28); border-color: rgba(251, 113, 133, 0.6); border-left-color: var(--rose);
   }
-  .ai-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-family: var(--mono); font-size: 10px; color: #6ee7b7; }
+  .ai-hdr { display: flex; justify-content: space-between; margin-bottom: 5px; font-family: var(--mono); font-size: 10px; color: var(--cyan); }
 
-  /* Typed ADAS Triage Gauges */
   .triage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
   .metric {
     padding: 8px; border-radius: 8px;
-    background: rgba(2, 6, 23, 0.62); border: 1px solid rgba(148, 163, 184, 0.2);
+    background: var(--panel-inner); border: 1px solid rgba(0, 229, 255, 0.25);
   }
-  .metric .val { font-family: var(--mono); font-size: 12px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
-  .bar-track { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); margin-top: 5px; overflow: hidden; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.25s ease; box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
+  .metric .val { font-family: var(--mono); font-size: 12px; font-weight: 800; margin-top: 3px; color: #fff; }
+  .bar-track { height: 5px; border-radius: 999px; background: rgba(0, 229, 255, 0.15); margin-top: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #00e5ff, #10b981); transition: width 0.25s ease; box-shadow: 0 0 10px var(--cyan); }
 
-  /* G-Assist Bottom Query Input */
   .query-bar {
-    display: flex; gap: 7px; padding: 10px 12px;
-    background: rgba(2, 6, 23, 0.72); border-top: 1px solid rgba(16, 185, 129, 0.25);
+    display: flex; gap: 7px; padding-top: 6px; border-top: 1px solid rgba(0, 229, 255, 0.2);
   }
   .query-bar input {
-    flex: 1; padding: 8px 11px; border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    font-size: 12px; background: rgba(15, 23, 42, 0.85); color: #f8fafc;
+    flex: 1; padding: 8px 11px; border-radius: 6px;
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    font-size: 11.5px; background: rgba(2, 8, 24, 0.88); color: #f0f9ff; font-family: var(--mono);
   }
-  .query-bar input::placeholder { color: #64748b; }
   .send-btn {
-    background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none;
-    padding: 8px 14px; border-radius: 8px; font-weight: 700;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    background: linear-gradient(135deg, #0284c7, #00e5ff); color: #020617; border: none;
+    padding: 8px 14px; border-radius: 6px; font-weight: 800; box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
   }
 
   footer {
-    margin-top: 10px; font-size: 10.5px; color: var(--text-muted);
+    margin-top: 10px; font-family: var(--mono); font-size: 10px; color: var(--muted);
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
   }
 </style>
 </head>
 <body>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
+  <div class="outer-frame"></div>
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">Q</div>
+      <div class="ai-badge">AI</div>
       <div>
-        <h1>QNX OS 8.0 · ADAS Vision Copilot</h1>
-        <p>Out-of-process <code>llama-server --mmproj</code> (Qwen3.5-2B) + <code>ladecided /v1/systemone</code> (laya-421m-fp16)</p>
+        <h1>QNX OS 8.0 // ADAS Vision HUD</h1>
+        <p>llama-server --mmproj (Qwen3.5-2B) · ladecided /v1/systemone (laya-421m-fp16)</p>
       </div>
     </div>
     <div class="status-row">
-      <span id="vlm-status" class="pill warn"><span class="dot"></span>VLM: checking…</span>
-      <span id="dec-status" class="pill warn"><span class="dot"></span>Decision: checking…</span>
-      <span class="pill warn"><span class="dot"></span>Grade C — QEMU Emulated</span>
+      <span id="vlm-status" class="pill warn"><span class="dot"></span>VLM: INIT</span>
+      <span id="dec-status" class="pill warn"><span class="dot"></span>DECISION: INIT</span>
+      <span class="pill warn"><span class="dot"></span>GRADE C — QEMU EMULATED</span>
     </div>
   </header>
 
   <main class="cockpit">
-    <!-- Left: Dashcam HUD Viewport + Telemetry + Event Timeline -->
-    <section class="viewport-card">
+    <!-- Left: Sci-Fi Dashcam Viewport & Telemetry -->
+    <section class="hud-panel">
+      <div class="panel-hdr">
+        <div class="panel-title"><span>[01]</span> OPTICAL DASHCAM INGRESS</div>
+        <div class="slashes">///////</div>
+      </div>
+
       <div class="presets" id="presets-bar">
-        <button class="active" id="btn-story">▶ 3-Act ADAS Storyline</button>
-        <button id="btn-crosswalk">Crosswalk Pedestrian</button>
-        <button id="btn-leading">Leading Red Car</button>
-        <button id="btn-cones">Lane Cones</button>
+        <button class="active" id="btn-story">▶ 3-ACT STORYLINE</button>
+        <button id="btn-crosswalk">CROSSWALK</button>
+        <button id="btn-leading">LEADING CAR</button>
+        <button id="btn-cones">LANE CONES</button>
       </div>
 
       <div class="stage">
@@ -335,49 +314,62 @@
         <div class="reticle r-tl"></div><div class="reticle r-tr"></div>
         <div class="reticle r-bl"></div><div class="reticle r-br"></div>
         <div class="hud-top">
-          <span class="hud-chip live" id="hud-time">LIVE CAM · t=00:00.0s</span>
+          <span class="hud-chip" id="hud-time">LIVE CAM · t=00:00.0s</span>
           <span class="hud-chip" id="payload-tag">320×180 RGB24</span>
         </div>
       </div>
 
       <div id="attr-box" class="attr-box"></div>
 
-      <div class="queue-bar">
-        <span>CAM: 30 fps</span>
-        <span id="q-sampled">Sampled: 0</span>
-        <span id="q-dropped">FrameQueue Dropped (stale): 0</span>
-        <label style="cursor:pointer; color:#38bdf8; font-weight:600;">
-          + Load File <input type="file" id="file-input" accept="image/*,video/*" style="display:none;" />
-        </label>
+      <div class="telemetry-strip">
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+          <span>CAM: 30 FPS</span>
+          <span id="q-sampled">SAMPLED: 0</span>
+          <span id="q-dropped">DROPPED (STALE): 0</span>
+          <label style="cursor:pointer; color:var(--cyan); font-weight:700;">
+            [+ LOAD FILE] <input type="file" id="file-input" accept="image/*,video/*" style="display:none;" />
+          </label>
+        </div>
+        <div class="eq-bars" title="Live FrameQueue Telemetry">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
       </div>
 
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
-        <button id="stream-btn" class="stream">▶ Start Live Stream Analysis</button>
-        <button id="run-btn" class="active">Ask / Analyze Frame</button>
-        <button id="fail-btn" class="danger">Simulate Offline (Fail-Closed)</button>
+        <button id="stream-btn" class="stream">▶ START LIVE STREAM</button>
+        <button id="run-btn" class="active">ANALYZE FRAME</button>
+        <button id="fail-btn" class="danger">FAIL-CLOSED TEST</button>
       </div>
 
       <div class="timeline-box">
-        <div class="label">Timestamped ADAS Incident Timeline</div>
+        <div class="label">TIMESTAMPED ADAS INCIDENT LOG</div>
         <div id="timeline" class="timeline">
-          <div style="font-family:var(--mono); font-size:10.5px; color:var(--text-muted);">No frames analyzed yet.</div>
+          <div style="font-family:var(--mono); font-size:10.5px; color:var(--muted);">Awaiting first sampled frame…</div>
         </div>
       </div>
     </section>
 
-    <!-- Right: Project G-Assist Inspired Glowing Dark Glass Copilot -->
-    <aside class="gassist-window">
-      <div class="gassist-titlebar">
-        <div class="gassist-title"><span class="gassist-dot"></span> QNX ADAS VLM-ASSIST</div>
+    <!-- Right: Jarvis / Iron-Man Style AI Vision Core & Triage -->
+    <aside class="hud-panel">
+      <div class="panel-hdr">
+        <div class="panel-title"><span>[02]</span> QNX VLM-ASSIST CORE</div>
         <div class="win-ctrls">
-          <span class="pill warn" id="latency-tag" style="padding:2px 8px; font-size:10px;">Ready</span>
-          <span>— □ ×</span>
+          <span class="pill warn" id="latency-tag" style="padding:2px 8px; font-size:10px;">STANDBY</span>
         </div>
       </div>
 
-      <div class="gassist-body">
-        <div>
-          <div class="label" style="margin-bottom:6px;">Quick-Ask ADAS Prompts</div>
+      <!-- Rotating Concentric Sci-Fi Reactor + Quick Prompts -->
+      <div class="core-row">
+        <svg viewBox="0 0 120 120" width="106" height="106">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(0,229,255,0.2)" stroke-width="1.5"/>
+          <circle id="core-outer" class="spin-slow" cx="60" cy="60" r="46" fill="none" stroke="#00e5ff" stroke-width="3" stroke-dasharray="28 12 10 12"/>
+          <circle id="core-mid" class="spin-rev" cx="60" cy="60" r="34" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="18 8 40 10"/>
+          <circle cx="60" cy="60" r="22" fill="rgba(0,229,255,0.12)" stroke="#00e5ff" stroke-width="1.5"/>
+          <text id="core-txt" x="60" y="64" text-anchor="middle" fill="#e0f2fe" font-family="Cascadia Mono, Consolas, monospace" font-size="11" font-weight="800">READY</text>
+        </svg>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div class="label">QUICK-ASK ADAS QUERIES</div>
           <div class="qchips">
             <button class="qchip" data-q="Analyze this dashcam frame for ADAS: (1) Context (road type, lighting), (2) Objects detected (vehicles, pedestrians, signs), (3) Immediate hazard status. Be concise (2 sentences max).">Full ADAS Triage</button>
             <button class="qchip" data-q="Describe the driving context: road type, weather/lighting, and visibility ahead in one sentence.">Context Seen</button>
@@ -385,52 +377,53 @@
             <button class="qchip" data-q="What colour and type is the leading vehicle ahead, and is there any pedestrian in a crosswalk?">Leading Vehicle / Crosswalk</button>
           </div>
         </div>
+      </div>
 
-        <div class="chat-bubble-user">
-          <span id="user-query-preview">Analyze this dashcam frame for ADAS: (1) Context (road type, lighting), (2) Objects detected (vehicles, pedestrians, signs), (3) Immediate hazard status. Be concise (2 sentences max).</span>
+      <div class="chat-bubble-user">
+        <span class="label" style="display:block; margin-bottom:2px;">ACTIVE PROMPT</span>
+        <span id="user-query-preview">Analyze this dashcam frame for ADAS: (1) Context (road type, lighting), (2) Objects detected (vehicles, pedestrians, signs), (3) Immediate hazard status. Be concise (2 sentences max).</span>
+      </div>
+
+      <div id="vlm-box" class="chat-bubble-ai">
+        <div class="ai-hdr">
+          <span>QWEN3.5-2B-UD-Q4_K_XL + MMPROJ-F16</span>
+          <span id="ai-ts">IDLE</span>
         </div>
+        <div id="vlm-caption">Start Live Stream or click Analyze Frame to run multimodal reasoning on QNX OS 8.0.</div>
+      </div>
 
-        <div id="vlm-box" class="chat-bubble-ai">
-          <div class="ai-hdr">
-            <span>Qwen3.5-2B-UD-Q4_K_XL + mmproj-F16</span>
-            <span id="ai-ts">idle</span>
+      <div>
+        <div class="label" style="margin-bottom:6px;">TYPED ADAS DECISION (LADECIDED /V1/SYSTEMONE · LAYA-LATEST)</div>
+        <div class="triage-grid">
+          <div class="metric">
+            <div class="label">HAZARD</div>
+            <div id="m-hazard" class="val">—</div>
           </div>
-          <div id="vlm-caption">Start Live Stream or ask a question below to inspect the dashcam feed on QNX OS 8.0.</div>
+          <div class="metric">
+            <div class="label">BRAKE URGENCY</div>
+            <div id="m-brake" class="val">—</div>
+            <div class="bar-track"><div id="m-brake-bar" class="bar-fill" style="width:0%"></div></div>
+          </div>
+          <div class="metric">
+            <div class="label">LANE ACTION</div>
+            <div id="m-action" class="val">—</div>
+          </div>
         </div>
-
-        <div>
-          <div class="label" style="margin-bottom:6px;">Typed ADAS Decision (ladecided /v1/systemone · laya-latest)</div>
-          <div class="triage-grid">
-            <div class="metric">
-              <div class="label">pedestrian_hazard</div>
-              <div id="m-hazard" class="val">—</div>
-            </div>
-            <div class="metric">
-              <div class="label">brake_urgency</div>
-              <div id="m-brake" class="val">—</div>
-              <div class="bar-track"><div id="m-brake-bar" class="bar-fill" style="width:0%"></div></div>
-            </div>
-            <div class="metric">
-              <div class="label">lane_action</div>
-              <div id="m-action" class="val">—</div>
-            </div>
-          </div>
-          <div id="dec-detail" style="font-family:var(--mono); font-size:10.5px; color:var(--text-sub); margin-top:6px;">
-            Waiting for VLM caption…
-          </div>
+        <div id="dec-detail" style="font-family:var(--mono); font-size:10.5px; color:var(--sub); margin-top:6px;">
+          Awaiting VLM caption…
         </div>
       </div>
 
       <div class="query-bar">
-        <input type="text" id="prompt-input" value="Analyze this dashcam frame for ADAS: (1) Context (road type, lighting), (2) Objects detected (vehicles, pedestrians, signs), (3) Immediate hazard status. Be concise (2 sentences max)." placeholder="Type your ADAS query…" />
-        <button id="send-btn" class="send-btn">➤</button>
+        <input type="text" id="prompt-input" value="Analyze this dashcam frame for ADAS: (1) Context (road type, lighting), (2) Objects detected (vehicles, pedestrians, signs), (3) Immediate hazard status. Be concise (2 sentences max)." placeholder="Type ADAS query…" />
+        <button id="send-btn" class="send-btn">SEND ➤</button>
       </div>
     </aside>
   </main>
 
   <footer>
-    <span>Apache 2.0 · QNX is a descriptive term only; not affiliated with BlackBerry/QNX.</span>
-    <span>Supports Wikimedia Commons CC BY-SA 4.0 dashcam video (submissions/media/) + 3-Act ADAS Simulation · Grade C — QEMU Emulated</span>
+    <span>APACHE 2.0 · QNX IS A DESCRIPTIVE TERM ONLY; NOT AFFILIATED WITH BLACKBERRY/QNX.</span>
+    <span>WIKIMEDIA COMMONS CC BY-SA 4.0 + 3-ACT ADAS SIMULATION · GRADE C — QEMU EMULATED</span>
   </footer>
 
 <script>
@@ -446,6 +439,8 @@ const failBtn = document.getElementById('fail-btn');
 const attrBox = document.getElementById('attr-box');
 const hudTime = document.getElementById('hud-time');
 const scanline = document.getElementById('scanline');
+const coreOuter = document.getElementById('core-outer');
+const coreTxt = document.getElementById('core-txt');
 
 let mode = 'story';
 let simTime = 0;
@@ -459,16 +454,16 @@ let inFlight = false;
 function drawAnimatedScene(tSec) {
   const act = mode === 'story' ? (tSec % 18) : (mode === 'leading' ? 2 : mode === 'crosswalk' ? 9 : 15);
   const pulse = (Math.sin(tSec * 4) + 1) * 0.5;
-  ctx.fillStyle = '#0c4a6e'; ctx.fillRect(0, 0, 320, 78);
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 78, 320, 102);
+  ctx.fillStyle = '#071b3d'; ctx.fillRect(0, 0, 320, 78);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 78, 320, 102);
   const dashOffset = (tSec * 40) % 28;
-  ctx.fillStyle = '#e2e8f0';
+  ctx.fillStyle = '#38bdf8';
   for (let y = 78 + dashOffset; y < 180; y += 28) ctx.fillRect(157, y, 5, 13);
 
   if (act < 6) {
     const sway = Math.sin(tSec * 1.5) * 6;
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(268, 16, 20, 42);
-    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(278, 47, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#020617'; ctx.fillRect(268, 16, 20, 42);
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(278, 47, 5.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ef4444'; ctx.fillRect(112 + sway, 94, 84, 34);
     ctx.fillStyle = '#b91c1c'; ctx.fillRect(126 + sway, 76, 56, 20);
     ctx.fillStyle = '#bae6fd'; ctx.fillRect(131 + sway, 79, 46, 13);
@@ -476,12 +471,12 @@ function drawAnimatedScene(tSec) {
     ctx.beginPath(); ctx.arc(128 + sway, 130, 8.5, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(180 + sway, 130, 8.5, 0, Math.PI * 2); ctx.fill();
   } else if (act < 12) {
-    for (let x = 28; x < 292; x += 42) { ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, 114, 24, 46); }
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(268, 16, 20, 42);
+    for (let x = 28; x < 292; x += 42) { ctx.fillStyle = '#e0f2fe'; ctx.fillRect(x, 114, 24, 46); }
+    ctx.fillStyle = '#020617'; ctx.fillRect(268, 16, 20, 42);
     ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(278, 27, 5.5 + pulse * 1.2, 0, Math.PI * 2); ctx.fill();
     const walkX = 120 + ((act - 6) / 6) * 70;
-    ctx.fillStyle = '#f59e0b'; ctx.fillRect(walkX, 86, 18, 34);
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#fbbf24'; ctx.fillRect(walkX, 86, 18, 34);
+    ctx.fillStyle = '#e0f2fe';
     ctx.beginPath(); ctx.arc(walkX + 9, 77, 8, 0, Math.PI * 2); ctx.fill();
     ctx.fillRect(walkX + 1, 120, 7, 22); ctx.fillRect(walkX + 10, 120, 7, 22);
   } else {
@@ -499,7 +494,7 @@ function animLoop(now) {
   totalCameraFrames++;
   if (streaming) {
     droppedFrames = Math.max(0, totalCameraFrames - sampledFrames);
-    document.getElementById('q-dropped').textContent = `FrameQueue Dropped (stale): ${droppedFrames}`;
+    document.getElementById('q-dropped').textContent = `DROPPED (STALE): ${droppedFrames}`;
   }
   if (mode !== 'video' && mode !== 'static') {
     simTime += dt;
@@ -522,7 +517,7 @@ function setMode(newMode, activeBtnId, attrInfo = null) {
   }
   if (attrInfo) {
     attrBox.style.display = 'block';
-    attrBox.innerHTML = `<strong>Attribution:</strong> ${attrInfo.title} — by <strong>${attrInfo.author}</strong> · ${attrInfo.license}`;
+    attrBox.innerHTML = `<strong>ATTRIBUTION:</strong> ${attrInfo.title} — by <strong>${attrInfo.author}</strong> · ${attrInfo.license}`;
   } else {
     attrBox.style.display = 'none';
   }
@@ -565,16 +560,11 @@ document.getElementById('file-input').addEventListener('change', (e) => {
   if (!file) return;
   const url = URL.createObjectURL(file);
   if (file.type.startsWith('video/')) {
-    vid.src = url;
-    vid.play().catch(() => {});
+    vid.src = url; vid.play().catch(() => {});
     setMode('video', '', { title: file.name, author: 'Local / Open-Source File', license: 'User-provided' });
   } else {
     const img = new Image();
-    img.onload = () => {
-      setMode('static', '');
-      ctx.drawImage(img, 0, 0, 320, 180);
-      URL.revokeObjectURL(url);
-    };
+    img.onload = () => { setMode('static', ''); ctx.drawImage(img, 0, 0, 320, 180); URL.revokeObjectURL(url); };
     img.src = url;
   }
 });
@@ -597,7 +587,7 @@ function appendTimeline(thumbUrl, tsLabel, caption, action, ms) {
   if (sampledFrames === 1) tl.innerHTML = '';
   const row = document.createElement('div');
   row.className = 'event-row';
-  row.innerHTML = `<img src="${thumbUrl}" /><div><div class="event-meta">${tsLabel} · <strong>${action}</strong> · ${ms} ms (Grade C)</div><div class="event-cap">${caption}</div></div>`;
+  row.innerHTML = `<img src="${thumbUrl}" /><div><div class="event-meta">${tsLabel} · <strong>${action}</strong> · ${ms} ms (GRADE C)</div><div class="event-cap">${caption}</div></div>`;
   tl.prepend(row);
 }
 
@@ -605,6 +595,8 @@ async function analyzeOnce(simulateOffline = false) {
   if (inFlight) return;
   inFlight = true;
   runBtn.disabled = true; sendBtn.disabled = true; failBtn.disabled = true;
+  coreOuter.setAttribute('class', 'spin-fast');
+  coreTxt.textContent = 'LOCK';
 
   const vlmCap = document.getElementById('vlm-caption');
   const latTag = document.getElementById('latency-tag');
@@ -616,18 +608,20 @@ async function analyzeOnce(simulateOffline = false) {
   if (simulateOffline) {
     vlmBox.className = 'chat-bubble-ai hazard';
     vlmCap.textContent = 'ok=false · caption="VLM_SERVER_ERROR:CONNECT_FAILED (127.0.0.1:1)"';
-    latTag.textContent = 'Fail-Closed';
+    latTag.textContent = 'FAIL-CLOSED';
     aiTs.textContent = tsLabel;
+    coreTxt.textContent = 'HALT';
     setTriage(true, 3.0, 'EMERGENCY_STOP', 'VLM unreachable → fail-closed EMERGENCY_STOP triggered.');
     inFlight = false; runBtn.disabled = false; sendBtn.disabled = false; failBtn.disabled = false;
+    coreOuter.setAttribute('class', 'spin-slow');
     return;
   }
 
   const dataUrl = captureCurrentFrameDataUrl();
   sampledFrames++;
-  document.getElementById('q-sampled').textContent = `Sampled: ${sampledFrames}`;
+  document.getElementById('q-sampled').textContent = `SAMPLED: ${sampledFrames}`;
   document.getElementById('payload-tag').textContent = `320×180 (${Math.round(dataUrl.length / 1024)} KB)`;
-  latTag.textContent = 'Inferring…';
+  latTag.textContent = 'INFERRING…';
   aiTs.textContent = tsLabel;
 
   const t0 = performance.now();
@@ -651,13 +645,15 @@ async function analyzeOnce(simulateOffline = false) {
     if (!vlmRes.ok || !vlmJson.choices) {
       vlmBox.className = 'chat-bubble-ai hazard';
       vlmCap.textContent = `ok=false · VLM_SERVER_ERROR:${vlmJson.error || vlmRes.status}`;
-      latTag.textContent = `${vlmMs} ms (Grade C)`;
+      latTag.textContent = `${vlmMs} ms · GRADE C`;
+      coreTxt.textContent = 'ERR';
       setTriage(true, 3.0, 'EMERGENCY_STOP', 'VLM failed closed → EMERGENCY_STOP');
       appendTimeline(dataUrl, tsLabel, vlmCap.textContent, 'EMERGENCY_STOP', vlmMs);
     } else {
       const caption = vlmJson.choices[0].message.content.trim();
       vlmCap.textContent = caption;
-      latTag.textContent = `${vlmMs} ms · Grade C`;
+      latTag.textContent = `${vlmMs} ms · GRADE C`;
+      coreTxt.textContent = `${vlmMs}ms`;
 
       let action = 'EMERGENCY_STOP';
       let haz = true;
@@ -680,7 +676,7 @@ async function analyzeOnce(simulateOffline = false) {
           haz = decJson.results.pedestrian_hazard?.noul ?? true;
           const brk = decJson.results.brake_urgency?.expected_score ?? 1.0;
           action = decJson.results.lane_action?.choice ?? 'SLOW_DOWN';
-          setTriage(haz, brk, action, `QNX ladecided (laya-421m-fp16) responded in ${decJson.latency_ms ?? '?'} ms`);
+          setTriage(haz, brk, action, `QNX ladecided (laya-421m-fp16) · ${decJson.latency_ms ?? '?'} ms`);
         } else {
           setTriage(true, 3.0, 'EMERGENCY_STOP', 'Decision endpoint unavailable → fail-closed EMERGENCY_STOP');
         }
@@ -693,9 +689,11 @@ async function analyzeOnce(simulateOffline = false) {
   } catch (err) {
     vlmBox.className = 'chat-bubble-ai hazard';
     vlmCap.textContent = `VLM_SERVER_ERROR: ${err.message}`;
+    coreTxt.textContent = 'ERR';
     setTriage(true, 3.0, 'EMERGENCY_STOP', 'Upstream unreachable → fail-closed EMERGENCY_STOP');
   }
 
+  coreOuter.setAttribute('class', 'spin-slow');
   inFlight = false;
   runBtn.disabled = false; sendBtn.disabled = false; failBtn.disabled = false;
   if (streaming) setTimeout(() => { if (streaming) analyzeOnce(false); }, 300);
@@ -705,14 +703,14 @@ streamBtn.addEventListener('click', () => {
   streaming = !streaming;
   streamBtn.classList.toggle('running', streaming);
   scanline.classList.toggle('on', streaming);
-  streamBtn.textContent = streaming ? '■ Stop Live Stream' : '▶ Start Live Stream Analysis';
+  streamBtn.textContent = streaming ? '■ STOP LIVE STREAM' : '▶ START LIVE STREAM';
   if (streaming) analyzeOnce(false);
 });
 runBtn.addEventListener('click', () => analyzeOnce(false));
 sendBtn.addEventListener('click', () => analyzeOnce(false));
 failBtn.addEventListener('click', () => {
   streaming = false; streamBtn.classList.remove('running'); scanline.classList.remove('on');
-  streamBtn.textContent = '▶ Start Live Stream Analysis'; analyzeOnce(true);
+  streamBtn.textContent = '▶ START LIVE STREAM'; analyzeOnce(true);
 });
 
 async function refreshHealth() {
@@ -728,9 +726,9 @@ async function refreshHealth() {
   try {
     const r = await fetch('/decision/v1/models');
     decEl.className = r.ok ? 'pill ok' : 'pill warn';
-    decEl.innerHTML = `<span class="dot"></span>Decision: ${r.ok ? 'OK (:8081)' : 'Fallback'}`;
+    decEl.innerHTML = `<span class="dot"></span>DECISION: ${r.ok ? 'OK (:8081)' : 'FALLBACK'}`;
   } catch {
-    decEl.className = 'pill warn'; decEl.innerHTML = '<span class="dot"></span>Decision: Fallback';
+    decEl.className = 'pill warn'; decEl.innerHTML = '<span class="dot"></span>DECISION: FALLBACK';
   }
 }
 refreshHealth();
