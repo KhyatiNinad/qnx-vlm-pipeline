@@ -143,15 +143,6 @@
   canvas { display: block; width: 100%; height: auto; }
   video { display: none; width: 100%; max-height: 240px; object-fit: cover; background: #000; }
 
-  .scanline {
-    display: none; position: absolute; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--cyan), #fff, var(--cyan), transparent);
-    box-shadow: 0 0 16px var(--cyan);
-    pointer-events: none; animation: scan 2.4s linear infinite;
-  }
-  .scanline.on { display: block; }
-  @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
-
   .reticle { position: absolute; width: 22px; height: 22px; border-color: var(--cyan); border-style: solid; pointer-events: none; filter: drop-shadow(0 0 6px var(--cyan)); }
   .r-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
   .r-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
@@ -310,7 +301,6 @@
       <div class="stage">
         <canvas id="cam" width="320" height="180"></canvas>
         <video id="vid" controls muted loop playsinline></video>
-        <div id="scanline" class="scanline"></div>
         <div class="reticle r-tl"></div><div class="reticle r-tr"></div>
         <div class="reticle r-bl"></div><div class="reticle r-br"></div>
         <div class="hud-top">
@@ -438,7 +428,6 @@ const streamBtn = document.getElementById('stream-btn');
 const failBtn = document.getElementById('fail-btn');
 const attrBox = document.getElementById('attr-box');
 const hudTime = document.getElementById('hud-time');
-const scanline = document.getElementById('scanline');
 const coreOuter = document.getElementById('core-outer');
 const coreTxt = document.getElementById('core-txt');
 
@@ -702,14 +691,13 @@ async function analyzeOnce(simulateOffline = false) {
 streamBtn.addEventListener('click', () => {
   streaming = !streaming;
   streamBtn.classList.toggle('running', streaming);
-  scanline.classList.toggle('on', streaming);
   streamBtn.textContent = streaming ? '■ STOP LIVE STREAM' : '▶ START LIVE STREAM';
   if (streaming) analyzeOnce(false);
 });
 runBtn.addEventListener('click', () => analyzeOnce(false));
 sendBtn.addEventListener('click', () => analyzeOnce(false));
 failBtn.addEventListener('click', () => {
-  streaming = false; streamBtn.classList.remove('running'); scanline.classList.remove('on');
+  streaming = false; streamBtn.classList.remove('running');
   streamBtn.textContent = '▶ START LIVE STREAM'; analyzeOnce(true);
 });
 
