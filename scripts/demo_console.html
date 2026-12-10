@@ -31,15 +31,17 @@
     overflow-x: hidden;
   }
 
-  /* Sci-Fi Perspective Hex/Dot Floor + Outer HUD Frame */
+  /* Sci-Fi Drifting 60px Cyan Grid + Outer HUD Frame */
   body::before {
     content: "";
     position: fixed; inset: 0; z-index: -2; pointer-events: none;
     background-image:
-      radial-gradient(rgba(0, 229, 255, 0.14) 1px, transparent 1px),
-      linear-gradient(180deg, transparent 58%, rgba(0, 229, 255, 0.06) 100%);
-    background-size: 24px 24px, 100% 100%;
+      linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
   }
+  @keyframes gridDrift { to { background-position: 60px 60px; } }
   .outer-frame {
     position: fixed; inset: 6px; z-index: -1; pointer-events: none;
     border: 1px solid rgba(0, 229, 255, 0.18);
@@ -84,16 +86,18 @@
   /* Chamfered Sci-Fi Glass Panel */
   .hud-panel {
     position: relative;
-    background: linear-gradient(160deg, rgba(8, 26, 62, 0.76) 0%, rgba(3, 10, 26, 0.86) 100%);
+    background: rgba(6, 18, 42, 0.68);
     backdrop-filter: blur(22px) saturate(160%);
     -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border: 1.5px solid rgba(0, 229, 255, 0.42);
-    border-radius: 14px;
+    border: 1px solid rgba(0, 229, 255, 0.34);
+    border-radius: 16px;
     padding: 13px;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65),
-                0 0 26px rgba(0, 229, 255, 0.14),
-                inset 0 0 24px rgba(0, 229, 255, 0.06);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);
     display: flex; flex-direction: column; gap: 10px;
+  }
+  .hud-panel::before {
+    content: ""; position: absolute; left: 24px; top: -1px; width: 76px; height: 3px;
+    background: var(--cyan); box-shadow: 0 0 14px var(--cyan); border-radius: 3px;
   }
   .panel-hdr {
     display: flex; justify-content: space-between; align-items: center;
@@ -270,7 +274,12 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="ai-badge">AI</div>
+      <svg viewBox="0 0 200 200" width="36" height="36" style="flex-shrink:0;">
+        <defs><linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs>
+        <polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="rgba(6,18,42,.75)" stroke="url(#qg)" stroke-width="8" stroke-linejoin="round"/>
+        <circle cx="100" cy="100" r="56" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="12 16"/>
+        <circle cx="100" cy="100" r="16" fill="#00e5ff"/>
+      </svg>
       <div>
         <h1>QNX OS 8.0 // ADAS Vision HUD</h1>
         <p>llama-server --mmproj (Qwen3.5-2B) · ladecided /v1/systemone (laya-421m-fp16)</p>
