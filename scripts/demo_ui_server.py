@@ -235,7 +235,16 @@ def make_handler(vlm_upstream: str, decision_upstream: str, offline_mock: bool =
                     length = int(self.headers.get("Content-Length", "0") or "0")
                     body = self.rfile.read(length) if length > 0 else b"{}"
                     req_json = json.loads(body.decode("utf-8", errors="replace"))
-                    state_txt = str(req_json.get("state", {}).get("camera_caption", "")).lower()
+                    state_txt = str(req_json.get("state", "")).lower()
+                    qs = req_json.get("questions", {})
+                    if isinstance(qs, list):
+                        feats = qs[0].get("features", [0.1]) if qs else [0.1]
+                        p_true = 0.86 if (sum(feats) / max(1, len(feats))) > 0.5 else 0.14
+                        self._send_json(200, json.dumps({
+                            "ok": True, "latency_ms": 0.4,
+                            "answers": [{"id": "pedestrian_hazard", "qtype": "noul", "p_true": p_true, "decision": p_true >= 0.5}]
+                        }).encode())
+                        return
                     if "pedestrian" in state_txt or "crosswalk" in state_txt:
                         res = {"pedestrian_hazard": {"noul": True}, "brake_urgency": {"expected_score": 2.75}, "lane_action": {"choice": "BRAKE_YIELD"}}
                     elif "cone" in state_txt or "obstacle" in state_txt:

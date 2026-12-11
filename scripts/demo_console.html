@@ -392,7 +392,13 @@
       </div>
 
       <div>
-        <div class="label" style="margin-bottom:6px;">TYPED ADAS DECISION (LADECIDED /V1/SYSTEMONE · LAYA-LATEST)</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <div class="label">TYPED ADAS DECISION (LADECIDED /V1/SYSTEMONE)</div>
+          <select id="dec-model" style="background:rgba(2,8,24,0.9); color:var(--cyan); border:1px solid rgba(0,229,255,0.4); border-radius:4px; padding:2px 6px; font-family:var(--mono); font-size:10px;">
+            <option value="tabular-risk-fast" selected>tabular-risk-fast (&lt;1ms)</option>
+            <option value="laya-latest">laya-latest (421M NLU)</option>
+          </select>
+        </div>
         <div class="triage-grid">
           <div class="metric">
             <div class="label">HAZARD</div>
@@ -655,11 +661,23 @@ async function analyzeOnce(simulateOffline = false) {
 
       let action = 'EMERGENCY_STOP';
       let haz = true;
+      const decModel = document.getElementById('dec-model').value;
       try {
-        const decRes = await fetch('/decision/v1/systemone', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        let decPayload;
+        if (decModel === 'tabular-risk-fast') {
+          const low = caption.toLowerCase();
+          const isHaz = /pedestrian|crosswalk|person|walking|cone|obstacle|red light|stop|hazard|warning/.test(low);
+          const isCaution = /slow|traffic|vehicle|car|truck|turn/.test(low);
+          const vec = isHaz
+            ? [0.88, 0.92, 0.85, 0.90, 0.82, 0.86, 0.80, 0.89]
+            : (isCaution ? [0.42, 0.48, 0.35, 0.45, 0.40, 0.38, 0.44, 0.41] : [0.06, 0.10, 0.08, 0.12, 0.08, 0.08, 0.08, 0.08]);
+          decPayload = {
+            model: 'tabular-risk-fast',
+            state: caption,
+            questions: [{ id: 'pedestrian_hazard', qtype: 'noul', question: 'Is there an immediate ADAS hazard?', features: vec }]
+          };
+        } else {
+          decPayload = {
             model: 'laya-latest',
             state: { camera_caption: caption },
             questions: {
@@ -667,10 +685,21 @@ async function analyzeOnce(simulateOffline = false) {
               brake_urgency: { type: 'score', instructions: 'Braking urgency 0 (none) to 3 (emergency)', criteria: ['0', '1', '2', '3'] },
               lane_action: { type: 'choice', instructions: 'Select driving action', criteria: ['KEEP_LANE', 'SLOW_DOWN', 'BRAKE_YIELD', 'EMERGENCY_STOP'] }
             }
-          })
+          };
+        }
+        const decRes = await fetch('/decision/v1/systemone', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(decPayload)
         });
         const decJson = await decRes.json();
-        if (decRes.ok && decJson.results) {
+        if (decRes.ok && decJson.answers && decJson.answers.length > 0) {
+          const pTrue = Number(decJson.answers[0].p_true ?? (decJson.answers[0].decision ? 0.85 : 0.15));
+          haz = pTrue >= 0.5;
+          const brk = pTrue * 3.0;
+          action = pTrue >= 0.78 ? 'EMERGENCY_STOP' : (pTrue >= 0.5 ? 'BRAKE_YIELD' : (pTrue >= 0.3 ? 'SLOW_DOWN' : 'KEEP_LANE'));
+          setTriage(haz, brk, action, `QNX ladecided (tabular-risk-fast) P(hazard)=${pTrue.toFixed(2)} · ${decJson.latency_ms ?? '<1'} ms`);
+        } else if (decRes.ok && decJson.results) {
           haz = decJson.results.pedestrian_hazard?.noul ?? true;
           const brk = decJson.results.brake_urgency?.expected_score ?? 1.0;
           action = decJson.results.lane_action?.choice ?? 'SLOW_DOWN';
