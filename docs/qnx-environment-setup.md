@@ -252,6 +252,35 @@ On the QSTI QEMU image, the default SSH user is `qnxuser` on port `2222`.
 
 ---
 
+## Optional Performance Tip: QNX AVX2 + FMA + F16C + AVX-VNNI Build (`llama.cpp b9006`)
+
+By default, QNX OS 8.0's official `llama.cpp` APK (`0.0.9006-r1`, `/system/bin/llama-server`) is compiled with baseline **SSE2 only** (`0` `vfmadd` instructions), which runs vision encoding slowly (`~15 s`–`19 s` per frame on QNX QEMU).
+
+On KVM `--cpu host` CPUs supporting AVX2/FMA/F16C/AVX-VNNI, cross-compiling upstream `ggml-org/llama.cpp` tag **`b9006`** with QNX SDP 8.0 (`qcc`/`q++`) keeps inference **100% native inside QNX OS 8.0** while cutting vision encode latency down to sub-second (`15,042 ms` -> `183–512 ms` with `LFM2.5-VL-450M`):
+
+1. Clone tag `b9006` in WSL2 (`git clone --depth 1 --branch b9006 https://github.com/ggml-org/llama.cpp /tmp/llama-b9006`).
+2. Apply three small QNX 8.0 `<limits.h>` / POSIX platform guards:
+   - `common/arg.cpp` & `common/download.cpp`: add `#elif defined(__QNX__)` -> `#include <limits.h>` ahead of `#elif defined(_AIX)` (QNX provides `<limits.h>`, not `<sys/syslimits.h>`).
+   - `common/common.cpp`: add `defined(__QNX__) ||` in `fs_get_cache_directory()` alongside `defined(__linux__)`.
+3. Configure and build statically with QNX SDP 8.0 (`-j3` keeps RAM comfortable alongside QEMU):
+   ```sh
+   source ~/qnx800/qnxsdp-env.sh
+   cmake -S /tmp/llama-b9006 -B /tmp/llama-b9006-build \
+     -DCMAKE_SYSTEM_NAME=QNX -DCMAKE_SYSTEM_PROCESSOR=x86_64 \
+     -DCMAKE_C_COMPILER=qcc -DCMAKE_CXX_COMPILER=q++ \
+     -DCMAKE_C_FLAGS_INIT="-Vgcc_ntox86_64 -D_QNX_SOURCE" \
+     -DCMAKE_CXX_FLAGS_INIT="-Vgcc_ntox86_64_cxx -D_QNX_SOURCE" \
+     -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF \
+     -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_AVX_VNNI=ON \
+     -DGGML_LLAMAFILE=ON -DGGML_OPENMP=OFF -DGGML_BLAS=OFF -DLLAMA_CURL=OFF \
+     -DCMAKE_EXE_LINKER_FLAGS="-lsocket -lm"
+   cmake --build /tmp/llama-b9006-build --target llama-server llama-mtmd-cli -j3
+   ```
+4. Deploy onto QNX (`scp -P 2222 /tmp/llama-b9006-build/bin/llama-{server,mtmd-cli} qnxuser@127.0.0.1:/data/home/qnxuser/llama_avx2/`) and confirm SIMD emission (`objdump -d /data/home/qnxuser/llama_avx2/llama-mtmd-cli | grep -c vfmadd` -> `1003`).
+5. For ~1.6–3.1 s structured inference on `320×240` frames, pair with `LFM2.5-VL-450M-Q4_0.gguf` (`209 MB`) + `mmproj-LFM2.5-VL-450m-Q8_0.gguf` (`98 MB`) (`--image-min-tokens 64 --image-max-tokens 64` or `96`/`128`, `-t 4 -tb 4 -fa off --cache-ram 0 --no-mmap --no-warmup`).
+
+---
+
 ## Troubleshooting
 
 - **No KVM in WSL2:** If `/dev/kvm` does not exist, QEMU falls back to slow software emulation. Verify hardware virtualization is enabled in BIOS/UEFI and nested virtualization is available.

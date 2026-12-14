@@ -55,16 +55,18 @@ For full step-by-step instructions on installing WSL2, QNX SDP 8.0, QEMU/KVM, un
 
 ## Prerequisites & Model Setup
 
-Do **not** compile `llama.cpp` from source. Install the official APK package on QNX OS 8.0:
+For zero-build quick start, install the official APK package on QNX OS 8.0:
 
 ```sh
 # On QNX OS 8.0 target
 apk update && apk add llama.cpp
 ```
 
+> **Optional Performance Tip (AVX2 + FMA + F16C + AVX-VNNI):** The stock `llama.cpp` APK (`0.0.9006-r1`) ships compiled for baseline SSE2 (`0` `vfmadd` ops). For **~6×–29× faster vision encoding** natively inside QNX OS 8.0, see the [QNX AVX2 Cross-Compile Guide](docs/qnx-environment-setup.md#optional-performance-tip-qnx-avx2--fma--f16c--avx-vnni-build-llamacpp-b9006).
+
 Download GGUF weights (Apache 2.0, never committed to git) onto your QNX target (`/data/models/`):
-- `Qwen3.5-2B-UD-Q4_K_XL.gguf` (~1.35 GB) from `unsloth/Qwen3.5-2B-GGUF`
-- `mmproj-F16.gguf` (~667 MB) from `unsloth/Qwen3.5-2B-GGUF`
+- **Fast Edge Robotics / ~1.6–3.1 s VLM:** `LFM2.5-VL-450M-Q4_0.gguf` (~209 MB) + `mmproj-LFM2.5-VL-450m-Q8_0.gguf` (~98 MB) from `LiquidAI/LFM2.5-VL-450M-GGUF`
+- **Higher-Capacity VLM:** `Qwen3.5-2B-UD-Q4_K_XL.gguf` (~1.35 GB) + `mmproj-F16.gguf` (~667 MB) from `unsloth/Qwen3.5-2B-GGUF`
 
 Start `llama-server`:
 
@@ -75,6 +77,22 @@ llama-server \
   --jinja -c 8192 -t 4 -np 1 --image-max-tokens 256 \
   --host 127.0.0.1 --port 8080
 ```
+
+---
+
+## Performance KPIs (QNX OS 8.0 QEMU, Grade C)
+
+Measured natively inside **QNX OS 8.0 (`x86_64`, QEMU/KVM `--cpu host`, 6 vCPUs, `-t 4 -tb 4`)** comparing the stock QNX `llama.cpp` APK (`0.0.9006-r1`) vs. the optional native QNX AVX2 + FMA + F16C + AVX-VNNI build (`llama.cpp b9006`).
+
+> **Timing Caveat:** `TIMING_CAVEAT: QEMU timing is relative only` (`timing_grade: qemu_relative`). Relative throughput and latency deltas hold across QNX builds; bare-metal hardware timings will differ.
+
+| Metric | Stock QNX APK (`SSE2` Only) | QNX Native `AVX2+FMA+F16C+AVX-VNNI` (`b9006`) | Delta / Notes |
+| --- | --- | --- | --- |
+| **FMA SIMD Instructions (`vfmadd`)** | `0` ops | `1,003` ops | Verified via `objdump -d` on QNX binary |
+| **`LFM2.5-VL-450M` Vision Slice Encode** | `15,042 ms` | **`183–394 ms`** (`275–289 ms` image prep) | **~38×–82× faster** slice encode (`--image-max-tokens 64`) |
+| **`LFM2.5-VL-450M` Prompt Eval Rate** | — | **`~222–237 tok/s`** (`431–456 ms` / 102 tok) | `809.9 ms` / 180 tok at `--image-max-tokens 128` |
+| **`LFM2.5-VL-450M` Token Gen Rate** | — | **`~56.7–70.7 tok/s`** (`1.06–1.25 s` / 71–75 tok) | Structured JSON response (`max_tokens=96`) |
+| **`LFM2.5-VL-450M` Model Total (`llama-server`)** | `>16 s` | **`1.55–1.88 s`** | `1.55–1.71 s` (`64` img tok) · `1.87 s` (`128` img tok) |
 
 ---
 
